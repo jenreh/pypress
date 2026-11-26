@@ -155,6 +155,7 @@ def test_index_json(client: TestClient) -> None:
 
 def test_lifespan_syncs_index_file(client: TestClient, docs: Path) -> None:
     assert (docs / INDEX_FILE).is_file()
+    assert json.loads((docs / CONFIG_FILE).read_text())["title"] == "Fixture Docs"
 
 
 def test_home_overview_without_index_md(docs: Path) -> None:

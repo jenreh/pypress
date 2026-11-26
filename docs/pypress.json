@@ -1,3 +1,59 @@
 {
-  "title": "Pypress"
+  "title": "Pypress",
+  "themeConfig": {
+    "nav": [
+      {
+        "text": "Design",
+        "link": "/design/architecture",
+        "activeMatch": "^/design/"
+      },
+      {
+        "text": "Usage",
+        "link": "/usage/getting-started",
+        "activeMatch": "^/usage/"
+      }
+    ],
+    "sidebar": {
+      "/design/": [
+        {
+          "text": "Design",
+          "items": [
+            {
+              "text": "Architecture",
+              "link": "/design/architecture"
+            }
+          ]
+        }
+      ],
+      "/usage/": [
+        {
+          "text": "Usage",
+          "items": [
+            {
+              "text": "Getting started",
+              "link": "/usage/getting-started"
+            },
+            {
+              "text": "Command line",
+              "link": "/usage/cli"
+            },
+            {
+              "text": "Frontmatter",
+              "link": "/usage/frontmatter"
+            },
+            {
+              "text": "Configuration",
+              "link": "/usage/config"
+            }
+          ]
+        }
+      ],
+      "/": [
+        {
+          "text": "pypress",
+          "link": "/"
+        }
+      ]
+    }
+  }
 }

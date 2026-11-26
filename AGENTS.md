@@ -150,7 +150,7 @@ Key rules:
 - Dependency direction is one way: `cli → server → index_file → index → markdown → models`
   (`nav` and `theme` sit beside `index`).
 - `pypress.json` is the user's config (VitePress shape: site keys + `themeConfig`); pypress
-  never writes it. `.pypress/index.json` is the generated page index (cache, by mtime+size).
+  creates it once when missing (title + generated nav/sidebar), then never writes it. `.pypress/index.json` is the generated page index (cache, by mtime+size).
 - No Protocols, base classes, registries or config objects unless two real users exist.
 - The slug rule lives twice (`markdown.py`, `static/js/slug.js`); `tests/fixtures/slugs.json`
   keeps them identical.

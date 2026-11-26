@@ -108,7 +108,8 @@ pypress supports.
 
 ## Site settings
 
-`pypress.json` is the only config file, and it is optional. It has the shape
+`pypress.json` is the only config file. pypress creates it on the first start
+with the title, nav bar and sidebar of your folders. It has the shape
 of a VitePress config: site keys at the top, the theme in `themeConfig`. It
 sets the logo, the nav bar with dropdowns, the sidebar, social links, footer,
 outline settings and extra CSS files:

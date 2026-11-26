@@ -121,8 +121,10 @@ def create_app(root: Path, *, watch: bool = True) -> Starlette:
 
     @contextlib.asynccontextmanager
     async def lifespan(_app: Starlette) -> AsyncGenerator[None]:
-        site.settings = await asyncio.to_thread(config_file.load, root)
         site.index = await asyncio.to_thread(index_file.sync, root)
+        site.settings = await asyncio.to_thread(
+            config_file.load_or_create, root, site.index
+        )
         task = asyncio.create_task(watcher.watch(root, site.refresh)) if watch else None
         if task is not None:
             task.add_done_callback(_log_watcher_exit)

@@ -9,6 +9,7 @@ from pypress.markdown import humanize
 from pypress.models import Page, Section, SiteIndex, page_url
 
 __all__ = [
+    "default_config",
     "find_page",
     "index_payload",
     "overview_markdown",
@@ -65,6 +66,15 @@ def site_config(index: SiteIndex) -> dict[str, Any]:
         "title": index.title,
         "markdown": {"lineNumbers": True},
         "themeConfig": {"nav": nav, "sidebar": sidebar},
+    }
+
+
+def default_config(index: SiteIndex) -> dict[str, Any]:
+    """Starter ``pypress.json``: site title and the generated nav and sidebar."""
+    generated = site_config(index)["themeConfig"]
+    return {
+        "title": index.title,
+        "themeConfig": {"nav": generated["nav"], "sidebar": generated["sidebar"]},
     }
 
 

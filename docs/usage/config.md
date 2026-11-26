@@ -15,9 +15,9 @@ pypress uses two files in your docs folder:
 | `pypress.json` | you | Site config: title, nav bar, sidebar, logo, footer, extra CSS. |
 | `.pypress/index.json` | pypress | Page index: titles, order and headings of all pages. |
 
-You write `pypress.json` by hand. pypress never changes it. The file is
-optional: without it, pypress builds the nav bar and the sidebar from your
-folders.
+When a docs folder has no `pypress.json`, pypress creates one at start. It
+holds the site title and the nav bar and sidebar built from your folders. After
+that the file is yours: edit it by hand. pypress never changes it again.
 
 pypress writes `.pypress/index.json` on every scan. It is a cache, so add
 `.pypress/` to your `.gitignore`.
@@ -93,6 +93,11 @@ Without `nav` and `sidebar`, pypress makes them from your folders:
 When you set `themeConfig.nav`, it replaces the generated nav bar. When you set
 `themeConfig.sidebar`, it replaces the generated sidebar. You can set one and
 keep the other generated.
+
+The `pypress.json` that pypress creates already holds both, copied from your
+folders. As in VitePress, a page you add later shows up in the nav bar or
+sidebar only after you add its link there. Remove `nav` or `sidebar` to go back
+to the generated one, which picks up new pages on its own.
 
 ### nav
 

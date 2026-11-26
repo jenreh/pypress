@@ -7,8 +7,10 @@ from pathlib import Path
 from typing import Any
 
 from pypress.index_file import write_atomic
+from pypress.models import SiteIndex
+from pypress.nav import default_config
 
-__all__ = ["CONFIG_FILE", "load", "migrate_legacy"]
+__all__ = ["CONFIG_FILE", "load", "load_or_create", "migrate_legacy"]
 
 log = logging.getLogger(__name__)
 
@@ -35,9 +37,20 @@ def load(root: Path) -> dict[str, Any]:
         return {}
     if _is_legacy(data):
         data = migrate_legacy(data)
-        write_atomic(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        _write(path, data)
         log.info("Converted %s to the site config format", path)
     return data
+
+
+def load_or_create(root: Path, index: SiteIndex) -> dict[str, Any]:
+    """The site config; a missing file is created from ``index`` first."""
+    path = root / CONFIG_FILE
+    if path.exists():
+        return load(root)
+    config = default_config(index)
+    _write(path, config)
+    log.info("Created %s", path)
+    return config
 
 
 def migrate_legacy(data: Mapping[str, Any]) -> dict[str, Any]:
@@ -51,6 +64,10 @@ def migrate_legacy(data: Mapping[str, Any]) -> dict[str, Any]:
     if settings := {k: v for k, v in theme.items() if k not in _SITE_KEYS}:
         config["themeConfig"] = settings
     return config
+
+
+def _write(path: Path, config: Mapping[str, Any]) -> None:
+    write_atomic(path, json.dumps(config, indent=2, ensure_ascii=False) + "\n")
 
 
 def _is_legacy(data: Mapping[str, Any]) -> bool:

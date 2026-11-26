@@ -120,8 +120,8 @@ def main(
     _configure_logging(log_level)
     root = docs_dir.resolve()
     _check_docs(root)
-    config_file.load(root)
     site = index_file.sync(root)
+    config_file.load_or_create(root, site)
     if not (root / "index.md").is_file():
         log.warning("No index.md in %s; the home page shows an overview", root)
     if index_only:

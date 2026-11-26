@@ -26,17 +26,27 @@ converted to HTML on disk: the browser renders them with a bundled
 - Markdown extras: frontmatter, `::: tip | info | warning | danger | details`
   containers, GitHub alerts (`> [!NOTE]`), code line numbers and `{1,3-4}` line
   highlights, Mermaid diagrams (```` ```mermaid ````), and the layouts `home`,
-  `doc` and `page`. Hidden folders, `node_modules` and `public` are skipped.
-- One optional config file: `pypress.json`, shaped like a VitePress config,
-  sets the nav bar, sidebar, logo, social links, footer and extra CSS.
+  `doc` and `page`.
+- One config file: `pypress.json`, shaped like a VitePress config, sets the nav
+  bar, sidebar, logo, social links, footer and extra CSS. pypress creates it if
+  it is missing.
 - Works offline. All scripts, styles and fonts are vendored in the package.
 
 ![pypress](docs/pypress.png)
 
 ## Install
 
+pypress needs Python 3.14 or newer. The package on PyPI is called
+`pypress-toolkit`, and the command it installs is `pypress`:
+
 ```sh
-uv tool install pypress
+uv tool install pypress-toolkit
+```
+
+To try it without installing:
+
+```sh
+uvx --from pypress-toolkit pypress docs
 ```
 
 ## Usage
@@ -52,19 +62,24 @@ pypress docs
 | `--port` | `8000` | Port; the next free one is used if it is busy. |
 | `--open` / `--no-open` | open | Open the browser. |
 | `--watch` / `--no-watch` | watch | Live reload on file changes. |
-| `--index-only` | off | Write the page index and exit. |
+| `--index-only` | off | Write the page index (and a missing `pypress.json`) and exit. |
 | `--log-level` | `info` | `debug`, `info`, `warning` or `error`. |
 | `--version` | | Print the version. |
 
-`index.md` is the home page. Each first level folder becomes a section in the
-top bar; deeper folders become groups in the sidebar.
+`index.md` is the home page. Without it, the home page lists all pages. Each
+other root page and each first level folder gets a link in the top bar; deeper
+folders become groups in the sidebar.
+
+Hidden files and folders, folders whose name starts with `_`, `node_modules` and
+`public` are not read as pages. See [docs/usage/cli.md](docs/usage/cli.md).
 
 ## Configuration
 
 pypress uses two files in the docs folder:
 
-- `pypress.json` is your site config. You write it; pypress never changes it.
-  It is optional and has the shape of a VitePress config:
+- `pypress.json` is your site config, shaped like a VitePress config. When it
+  is missing, pypress creates it with the site title and the nav and sidebar
+  built from your folders. After that pypress never changes it:
 
   ```json
   {
@@ -86,8 +101,9 @@ pypress uses two files in the docs folder:
   }
   ```
 
-  Without `themeConfig.nav` or `themeConfig.sidebar`, pypress builds them from
-  your folders. Saving the file reloads open pages.
+  New pages appear in a configured `nav` or `sidebar` only after you add them.
+  Remove those keys to let pypress build them from your folders again. Saving
+  the file reloads open pages.
 - `.pypress/index.json` is the page index: titles, order and headings of all
   pages. pypress writes it and parses only files whose size or modification
   time changed. It is a cache; add `.pypress/` to your `.gitignore`.
@@ -107,12 +123,12 @@ task serve-docs   # serve this project's docs with pypress
 task test         # pytest with coverage
 task lint         # ruff + ty
 task vendor       # re-download the pinned browser assets
-task vendor-theme -- ../site/node_modules  # rebuild the vendored theme CSS
+node scripts/build_theme.mjs ../site/node_modules  # rebuild the vendored theme CSS
 ```
 
 The project docs in [docs/](docs/index.md) describe the
 [CLI](docs/usage/cli.md), the [frontmatter keys](docs/usage/frontmatter.md),
-the [index file](docs/usage/index-file.md) and the
+the [config and index files](docs/usage/config.md) and the
 [architecture](docs/design/architecture.md). Vendored assets and their licences
 are listed in [pypress/static/vendor/VENDOR.md](pypress/static/vendor/VENDOR.md).
 

@@ -27,6 +27,9 @@ def test_index_only_writes_index(docs: Path) -> None:
     assert result.exit_code == 0, result.output
     data = json.loads((docs / INDEX_FILE).read_text(encoding="utf-8"))
     assert data["title"] == "Fixture Docs"
+    config = json.loads((docs / CONFIG_FILE).read_text(encoding="utf-8"))
+    assert config["title"] == "Fixture Docs"
+    assert set(config["themeConfig"]) == {"nav", "sidebar"}
 
 
 def test_index_only_is_stable(docs: Path) -> None:

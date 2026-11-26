@@ -3,6 +3,7 @@ import pytest
 from pypress.index import build
 from pypress.models import Page, Section, SiteIndex, page_url
 from pypress.nav import (
+    default_config,
     find_page,
     index_payload,
     overview_markdown,
@@ -158,3 +159,11 @@ def test_overview_markdown_lists_pages(index: SiteIndex) -> None:
     assert text.startswith("# Configured\n")
     assert "- [Guide / Quickstart](/guide/quickstart)" in text
     assert "- [Installation](/installation)" in text
+
+
+def test_default_config_has_title_and_generated_navigation(index: SiteIndex) -> None:
+    generated = site_config(index)["themeConfig"]
+    assert default_config(index) == {
+        "title": "Home",
+        "themeConfig": {"nav": generated["nav"], "sidebar": generated["sidebar"]},
+    }

@@ -4,7 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from pypress.config_file import CONFIG_FILE, load, migrate_legacy
+from pypress.config_file import CONFIG_FILE, load, load_or_create, migrate_legacy
+from pypress.index import build
+from pypress.models import SiteIndex
+from pypress.nav import default_config
 
 
 def _write(root: Path, data: object) -> None:
@@ -74,3 +77,20 @@ def test_legacy_file_is_rewritten_once(
     caplog.clear()
     assert load(tmp_path) == {"title": "Site"}
     assert "Converted" not in caplog.text
+
+
+def _index() -> SiteIndex:
+    return build({"index.md": "# Home\n", "guide/start.md": "# Start\n"}, "site")
+
+
+def test_load_or_create_writes_default_when_missing(tmp_path: Path) -> None:
+    config = load_or_create(tmp_path, _index())
+    assert config == default_config(_index())
+    assert json.loads((tmp_path / CONFIG_FILE).read_text(encoding="utf-8")) == config
+    assert (tmp_path / CONFIG_FILE).read_text(encoding="utf-8").endswith("}\n")
+
+
+def test_load_or_create_keeps_existing_config(tmp_path: Path) -> None:
+    _write(tmp_path, {"title": "Mine"})
+    assert load_or_create(tmp_path, _index()) == {"title": "Mine"}
+    assert json.loads((tmp_path / CONFIG_FILE).read_text()) == {"title": "Mine"}
