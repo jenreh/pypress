@@ -586,7 +586,7 @@ wheels = [
 ]
 
 [[package]]
-name = "pypress"
+name = "pypress-toolkit"
 version = "1.0.1"
 source = { editable = "." }
 dependencies = [

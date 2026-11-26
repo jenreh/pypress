@@ -31,6 +31,8 @@ converted to HTML on disk: the browser renders them with a bundled
   sets the nav bar, sidebar, logo, social links, footer and extra CSS.
 - Works offline. All scripts, styles and fonts are vendored in the package.
 
+![pypress](docs/pypress.png)
+
 ## Install
 
 ```sh
