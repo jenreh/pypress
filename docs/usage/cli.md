@@ -1,3 +1,9 @@
+---
+title: Command line
+order: 10
+outline: deep
+---
+
 # Command line
 
 ```bash
@@ -15,7 +21,7 @@ folder.
 | `--port` | `8000` | Port. If it is busy, pypress takes the next free one and logs it. |
 | `--open` / `--no-open` | open | Open the home page in the browser. |
 | `--watch` / `--no-watch` | watch | Reload open pages when files change. |
-| `--index-only` | off | Write `pypress.json` and exit without serving. |
+| `--index-only` | off | Write the page index `.pypress/index.json` and exit without serving. |
 | `--log-level` | `info` | One of `debug`, `info`, `warning`, `error`. |
 | `--version` | | Print the version and exit. |
 
@@ -23,14 +29,13 @@ folder.
 
 pypress reads every `*.md` file below `DOCS_DIR`. It skips:
 
-- hidden files and folders, such as `.vitepress` and `.git`
+- hidden files and folders, such as `.git`
 - `node_modules` and `public`
 - folders whose name starts with `_`
 - symlinks that point outside `DOCS_DIR`
 
 Other files, such as images, are served as they are, so relative image links
-work. A request for `/logo.png` also looks in `public/logo.png`, as VitePress
-does.
+work. A request for `/logo.png` also looks in `public/logo.png`.
 
 ## Errors
 

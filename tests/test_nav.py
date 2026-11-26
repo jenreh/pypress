@@ -3,15 +3,12 @@ import pytest
 from pypress.index import build
 from pypress.models import Page, Section, SiteIndex, page_url
 from pypress.nav import (
-    NavLink,
-    SidebarGroup,
     find_page,
     index_payload,
     overview_markdown,
-    page_layout,
     redirect_target,
-    sidebar,
-    top_links,
+    site_config,
+    theme_styles,
 )
 
 SOURCES = {
@@ -72,80 +69,83 @@ def test_redirect_target(index: SiteIndex, url: str, target: str | None) -> None
     assert redirect_target(index, url) == target
 
 
-def test_top_links_skip_home_and_mark_active_section(index: SiteIndex) -> None:
-    links = top_links(index, _page(index, "/guide/quickstart"))
-    assert links == [
-        NavLink("Guide", "/guide/", active=True),
-        NavLink("Installation", "/installation"),
-        NavLink("OGM", "/ogm/concepts"),
+def test_site_config_nav_links_root_pages_and_sections(index: SiteIndex) -> None:
+    config = site_config(index)
+    assert config["title"] == "Home"
+    assert config["markdown"] == {"lineNumbers": True}
+    assert config["themeConfig"]["nav"] == [
+        {"text": "Guide", "link": "/guide/", "activeMatch": "^/guide/"},
+        {"text": "Installation", "link": "/installation"},
+        {"text": "OGM", "link": "/ogm/concepts", "activeMatch": "^/ogm/"},
     ]
 
 
-def test_top_links_hidden_entries_and_empty_sections() -> None:
+def test_site_config_sidebar_per_section_and_root(index: SiteIndex) -> None:
+    sidebar = site_config(index)["themeConfig"]["sidebar"]
+    assert sidebar["/guide/"] == [
+        {
+            "text": "Guide",
+            "items": [
+                {"text": "Guide", "link": "/guide/"},
+                {"text": "Quickstart", "link": "/guide/quickstart"},
+            ],
+        },
+        {
+            "text": "Advanced",
+            "items": [{"text": "Deep", "link": "/guide/advanced/deep-dive"}],
+        },
+    ]
+    assert sidebar["/"] == [
+        {"text": "Home", "link": "/"},
+        {"text": "Installation", "link": "/installation"},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("styles", "expected"),
+    [
+        (["custom.css", "/theme/extra.css", "", 3], ["custom.css", "theme/extra.css"]),
+        ("custom.css", []),
+        (None, []),
+    ],
+)
+def test_theme_styles(styles: object, expected: list[str]) -> None:
+    assert theme_styles({"styles": styles}) == expected
+
+
+def test_site_config_skips_empty_sections() -> None:
     index = SiteIndex(
         title="t",
         nav=[
-            Page(path="a.md", title="A", hidden=True),
             Section(dir="s", title="S", pages=[]),
-            Section(
-                dir="h", title="H", hidden=True, pages=[Page(path="h/x.md", title="X")]
-            ),
+            Section(dir="v", title="V", pages=[Page(path="v/b.md", title="B")]),
         ],
     )
-    assert top_links(index, None) == []
+    theme = site_config(index)["themeConfig"]
+    assert theme["nav"] == [{"text": "V", "link": "/v/b", "activeMatch": "^/v/"}]
+    assert theme["sidebar"] == {
+        "/v/": [{"text": "V", "items": [{"text": "B", "link": "/v/b"}]}]
+    }
 
 
-def test_sidebar_for_section_groups_subdirectories(index: SiteIndex) -> None:
-    groups = sidebar(index, _page(index, "/guide/advanced/deep-dive"))
-    assert groups == [
-        SidebarGroup(
-            None,
-            (NavLink("Guide", "/guide/"), NavLink("Quickstart", "/guide/quickstart")),
-        ),
-        SidebarGroup(
-            "Advanced",
-            (NavLink("Deep", "/guide/advanced/deep-dive", active=True),),
-        ),
-    ]
-
-
-def test_sidebar_for_root_page_lists_root_pages(index: SiteIndex) -> None:
-    groups = sidebar(index, _page(index, "/installation"))
-    assert [link.title for link in groups[0].links] == ["Home", "Installation"]
-    assert groups[0].links[1].active
-
-
-def test_sidebar_skips_hidden_pages(index: SiteIndex) -> None:
-    _page(index, "/guide/quickstart").hidden = True
-    groups = sidebar(index, _page(index, "/guide/"))
-    assert [link.url for link in groups[0].links] == ["/guide/"]
-
-
-def test_sidebar_without_pages() -> None:
-    assert sidebar(SiteIndex(title="t"), None) == []
-
-
-def test_section_landing_page_falls_back_to_first_visible() -> None:
+def test_section_landing_page_falls_back_to_first_page() -> None:
     section = Section(
         dir="s",
         title="S",
-        pages=[
-            Page(path="s/a.md", title="A", hidden=True),
-            Page(path="s/b.md", title="B"),
-        ],
+        pages=[Page(path="s/b.md", title="B"), Page(path="s/c.md", title="C")],
     )
     landing = section.landing_page()
     assert landing is not None
     assert landing.path == "s/b.md"
+    assert Section(dir="e", title="E").landing_page() is None
 
 
-def test_index_payload_has_flat_visible_pages(index: SiteIndex) -> None:
-    _page(index, "/ogm/concepts").hidden = True
+def test_index_payload_has_title_and_flat_pages(index: SiteIndex) -> None:
     payload = index_payload(index)
+    assert set(payload) == {"title", "pages"}
     assert payload["title"] == "Home"
-    assert payload["nav"][0]["path"] == "index.md"
     pages = {page["url"]: page for page in payload["pages"]}
-    assert "/ogm/concepts" not in pages
+    assert pages["/ogm/concepts"]["section"] == "OGM"
     assert pages["/guide/quickstart"]["section"] == "Guide"
     assert pages["/installation"]["section"] is None
     assert pages["/installation"]["headings"] == [
@@ -154,46 +154,7 @@ def test_index_payload_has_flat_visible_pages(index: SiteIndex) -> None:
 
 
 def test_overview_markdown_lists_pages(index: SiteIndex) -> None:
-    text = overview_markdown(index)
-    assert text.startswith("# Home\n")
+    text = overview_markdown(index, "Configured")
+    assert text.startswith("# Configured\n")
     assert "- [Guide / Quickstart](/guide/quickstart)" in text
     assert "- [Installation](/installation)" in text
-
-
-def test_page_layout_defaults() -> None:
-    layout = page_layout({})
-    assert (layout.home, layout.sidebar, layout.aside, layout.home_data) == (
-        False,
-        True,
-        True,
-        {},
-    )
-
-
-def test_page_layout_home_keeps_hero_and_features() -> None:
-    layout = page_layout(
-        {
-            "layout": "home",
-            "hero": {"name": "runic", "actions": [{"text": "Go", "link": "/x"}]},
-            "features": [{"title": "A"}, "junk", {"title": "B"}],
-            "head": [["meta", {}]],
-        }
-    )
-    assert layout.home
-    assert not layout.sidebar
-    assert not layout.aside
-    assert layout.home_data == {
-        "hero": {"name": "runic", "actions": [{"text": "Go", "link": "/x"}]},
-        "features": [{"title": "A"}, {"title": "B"}],
-    }
-
-
-def test_page_layout_home_tolerates_bad_types() -> None:
-    layout = page_layout({"layout": "home", "hero": "x", "features": "y"})
-    assert layout.home_data == {"hero": None, "features": []}
-
-
-def test_page_layout_sidebar_and_aside_switches() -> None:
-    layout = page_layout({"sidebar": False, "aside": False})
-    assert (layout.sidebar, layout.aside) == (False, False)
-    assert page_layout({"sidebar": "no"}).sidebar

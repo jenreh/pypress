@@ -10,6 +10,7 @@ from typer.testing import CliRunner
 
 from pypress import __version__, cli
 from pypress.cli import app, find_free_port
+from pypress.config_file import CONFIG_FILE
 from pypress.index_file import INDEX_FILE
 
 runner = CliRunner()
@@ -28,16 +29,19 @@ def test_index_only_writes_index(docs: Path) -> None:
     assert data["title"] == "Fixture Docs"
 
 
-def test_index_only_keeps_edits_and_is_stable(docs: Path) -> None:
-    runner.invoke(app, [str(docs), "--index-only"])
-    data = json.loads((docs / INDEX_FILE).read_text(encoding="utf-8"))
-    data["nav"][2]["title"] = "Setup Guide"
-    (docs / INDEX_FILE).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+def test_index_only_is_stable(docs: Path) -> None:
     runner.invoke(app, [str(docs), "--index-only"])
     first = (docs / INDEX_FILE).read_bytes()
     runner.invoke(app, [str(docs), "--index-only"])
     assert (docs / INDEX_FILE).read_bytes() == first
-    assert b'"title": "Setup Guide"' in first
+
+
+def test_index_only_converts_old_config(docs: Path) -> None:
+    old = {"version": 1, "title": "Old", "theme": {"logo": "/l.svg"}, "nav": []}
+    (docs / CONFIG_FILE).write_text(json.dumps(old), encoding="utf-8")
+    runner.invoke(app, [str(docs), "--index-only"])
+    config = json.loads((docs / CONFIG_FILE).read_text(encoding="utf-8"))
+    assert config == {"title": "Old", "themeConfig": {"logo": "/l.svg"}}
 
 
 def test_missing_dir_fails(tmp_path: Path) -> None:

@@ -1,7 +1,7 @@
-"""Pure: navigation view data (top bar, sidebar, lookups) from the site index."""
+"""Pure: navigation view data (top bar, sidebar, lookups) from the page index."""
 
+import re
 from collections.abc import Mapping
-from dataclasses import dataclass, field
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -9,79 +9,21 @@ from pypress.markdown import humanize
 from pypress.models import Page, Section, SiteIndex, page_url
 
 __all__ = [
-    "NavLink",
-    "PageLayout",
-    "SidebarGroup",
     "find_page",
     "index_payload",
     "overview_markdown",
-    "page_layout",
     "redirect_target",
-    "section_of",
-    "sidebar",
-    "top_links",
+    "site_config",
+    "theme_styles",
 ]
 
 _ROOT_INDEX = "index.md"
 _PAGE_SUFFIXES = (".md", ".html")
-
-
-@dataclass(frozen=True)
-class NavLink:
-    title: str
-    url: str
-    active: bool = False
-
-
-@dataclass(frozen=True)
-class SidebarGroup:
-    title: str | None
-    links: tuple[NavLink, ...]
-
-
-@dataclass(frozen=True)
-class PageLayout:
-    """VitePress layout switches from a page's frontmatter."""
-
-    home: bool = False
-    sidebar: bool = True
-    aside: bool = True
-    home_data: dict[str, Any] = field(default_factory=dict)
-
-
-def page_layout(meta: Mapping[str, Any]) -> PageLayout:
-    """``layout: home`` (hero, features), ``sidebar: false``, ``aside: false``."""
-    home = meta.get("layout") == "home"
-    hero = meta.get("hero")
-    features = meta.get("features")
-    return PageLayout(
-        home=home,
-        sidebar=not home and meta.get("sidebar") is not False,
-        aside=not home and meta.get("aside") is not False,
-        home_data={
-            "hero": hero if isinstance(hero, dict) else None,
-            "features": [f for f in features if isinstance(f, dict)]
-            if isinstance(features, list)
-            else [],
-        }
-        if home
-        else {},
-    )
+_STYLES_KEY = "styles"
 
 
 def find_page(index: SiteIndex, url: str) -> Page | None:
     return next((page for page in index.all_pages() if page.url == url), None)
-
-
-def section_of(index: SiteIndex, page: Page) -> Section | None:
-    return next(
-        (
-            entry
-            for entry in index.nav
-            if isinstance(entry, Section) and page in entry.pages
-        ),
-        None,
-    )
 
 
 def redirect_target(index: SiteIndex, url: str) -> str | None:
@@ -92,34 +34,52 @@ def redirect_target(index: SiteIndex, url: str) -> str | None:
     return None
 
 
-def top_links(index: SiteIndex, current: Page | None) -> list[NavLink]:
-    """Visible root pages (except home) and sections, in nav order."""
-    active_section = section_of(index, current) if current else None
-    links: list[NavLink] = []
+def site_config(index: SiteIndex) -> dict[str, Any]:
+    """Site config generated from the pages and sections of the index.
+
+    Root pages and sections become ``themeConfig.nav`` links; each section gets
+    its own sidebar keyed by its folder, root pages share the ``/`` sidebar.
+    ``pypress.json`` overrides them key by key (``theme.merge_config``).
+    """
+    nav: list[dict[str, Any]] = []
+    sidebar: dict[str, list[dict[str, Any]]] = {}
+    root_links: list[dict[str, Any]] = []
     for entry in index.nav:
-        if entry.hidden:
-            continue
         if isinstance(entry, Section):
             if landing := entry.landing_page():
-                links.append(NavLink(entry.title, landing.url, entry is active_section))
-        elif entry.path != _ROOT_INDEX:
-            links.append(NavLink(entry.title, entry.url, entry is current))
-    return links
+                nav.append(
+                    {
+                        "text": entry.title,
+                        "link": landing.url,
+                        "activeMatch": f"^/{re.escape(entry.dir)}/",
+                    }
+                )
+                sidebar[f"/{entry.dir}/"] = _section_sidebar(entry)
+            continue
+        root_links.append(_link(entry))
+        if entry.path != _ROOT_INDEX:
+            nav.append(_link(entry))
+    if root_links:
+        sidebar["/"] = root_links
+    return {
+        "title": index.title,
+        "markdown": {"lineNumbers": True},
+        "themeConfig": {"nav": nav, "sidebar": sidebar},
+    }
 
 
-def sidebar(index: SiteIndex, current: Page | None) -> list[SidebarGroup]:
-    """Pages of the current page's section, grouped by subdirectory."""
-    section = section_of(index, current) if current else None
-    if section is None:
-        root_pages = [e for e in index.nav if isinstance(e, Page) and not e.hidden]
-        return [SidebarGroup(None, _links(root_pages, current))] if root_pages else []
-    return _grouped(section, current)
+def theme_styles(config: Mapping[str, Any]) -> list[str]:
+    """Extra CSS files of the site config, relative to the docs folder."""
+    styles = config.get(_STYLES_KEY)
+    if not isinstance(styles, list):
+        return []
+    found = (style.strip("/") for style in styles if isinstance(style, str))
+    return [style for style in found if style]
 
 
 def index_payload(index: SiteIndex) -> dict[str, Any]:
-    """Index as served to the client: stored data plus a flat page list."""
-    payload = index.model_dump(mode="json")
-    payload["pages"] = [
+    """Index as served to the search: site title and a flat page list."""
+    pages = [
         {
             "title": page.title,
             "url": page.url,
@@ -127,15 +87,15 @@ def index_payload(index: SiteIndex) -> dict[str, Any]:
             "section": section.title if section else None,
             "headings": [h.model_dump() for h in page.headings],
         }
-        for page, section in _visible_pages(index)
+        for page, section in _pages(index)
     ]
-    return payload
+    return {"title": index.title, "pages": pages}
 
 
-def overview_markdown(index: SiteIndex) -> str:
+def overview_markdown(index: SiteIndex, title: str) -> str:
     """Generated home page when the docs have no ``index.md``."""
-    lines = [f"# {index.title}", ""]
-    for page, section in _visible_pages(index):
+    lines = [f"# {title}", ""]
+    for page, section in _pages(index):
         prefix = f"{section.title} / " if section else ""
         lines.append(f"- [{prefix}{page.title}]({page.url})")
     return "\n".join(lines) + "\n"
@@ -154,13 +114,15 @@ def _url_candidates(url: str) -> list[str]:
     return candidates
 
 
-def _grouped(section: Section, current: Page | None) -> list[SidebarGroup]:
+def _section_sidebar(section: Section) -> list[dict[str, Any]]:
     groups: dict[str, list[Page]] = {}
     for page in section.pages:
-        if not page.hidden:
-            groups.setdefault(_group_key(section, page), []).append(page)
+        groups.setdefault(_group_key(section, page), []).append(page)
     return [
-        SidebarGroup(_group_title(key), _links(pages, current))
+        {
+            "text": _group_title(key) or section.title,
+            "items": [_link(page) for page in pages],
+        }
         for key, pages in sorted(groups.items(), key=lambda item: item[0] != "")
     ]
 
@@ -174,17 +136,15 @@ def _group_title(key: str) -> str | None:
     return " / ".join(humanize(part) for part in key.split("/")) if key else None
 
 
-def _links(pages: list[Page], current: Page | None) -> tuple[NavLink, ...]:
-    return tuple(NavLink(page.title, page.url, page is current) for page in pages)
+def _link(page: Page) -> dict[str, Any]:
+    return {"text": page.title, "link": page.url}
 
 
-def _visible_pages(index: SiteIndex) -> list[tuple[Page, Section | None]]:
-    visible: list[tuple[Page, Section | None]] = []
+def _pages(index: SiteIndex) -> list[tuple[Page, Section | None]]:
+    found: list[tuple[Page, Section | None]] = []
     for entry in index.nav:
-        if entry.hidden:
-            continue
         if isinstance(entry, Section):
-            visible.extend((page, entry) for page in entry.pages if not page.hidden)
+            found.extend((page, entry) for page in entry.pages)
         else:
-            visible.append((entry, None))
-    return visible
+            found.append((entry, None))
+    return found

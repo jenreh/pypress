@@ -8,7 +8,7 @@ from pathlib import Path
 from watchfiles import Change, awatch
 
 from pypress import scanner
-from pypress.index_file import INDEX_FILE
+from pypress.config_file import CONFIG_FILE
 
 __all__ = ["DEBOUNCE_MS", "relevant_paths", "watch"]
 
@@ -17,6 +17,7 @@ log = logging.getLogger(__name__)
 DEBOUNCE_MS = 200
 _WATCHED_SUFFIXES = {
     ".md",
+    ".css",
     ".png",
     ".jpg",
     ".jpeg",
@@ -31,7 +32,7 @@ type ChangeHandler = Callable[[list[str]], Awaitable[None]]
 
 
 def relevant_paths(root: Path, changes: Iterable[tuple[Change, str]]) -> list[str]:
-    """Sorted relative posix paths of changed Markdown and asset files."""
+    """Sorted relative paths of changed config, Markdown, style and image files."""
     base = root.resolve()
     paths = {_relative(base, raw) for _, raw in changes}
     return sorted(path for path in paths if path is not None and _is_relevant(path))
@@ -63,8 +64,7 @@ def _relative(base: Path, raw: str) -> str | None:
 
 
 def _is_relevant(relative: str) -> bool:
-    return (
-        relative != INDEX_FILE
-        and not scanner.is_hidden(relative)
+    return relative == CONFIG_FILE or (
+        not scanner.is_hidden(relative)
         and Path(relative).suffix.lower() in _WATCHED_SUFFIXES
     )

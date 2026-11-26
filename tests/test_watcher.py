@@ -15,13 +15,22 @@ def test_relevant_paths_filters_and_relativizes(tmp_path: Path) -> None:
         (Change.added, str(root / "img" / "logo.PNG")),
         (Change.modified, str(root / "pypress.json")),
         (Change.added, str(root / ".pypress-123.tmp")),
+        (Change.modified, str(root / ".pypress" / "index.json")),
+        (Change.modified, str(root / "guide" / "pypress.json")),
         (Change.modified, str(root / "node_modules" / "x.md")),
-        (Change.modified, str(root / ".vitepress" / "config.md")),
+        (Change.modified, str(root / ".config" / "notes.md")),
+        (Change.modified, str(root / "theme" / "custom.css")),
         (Change.modified, str(root / "notes.txt")),
         (Change.deleted, str(root / "old.md")),
         (Change.modified, str(tmp_path.parent / "elsewhere.md")),
     }
-    assert relevant_paths(tmp_path, changes) == ["guide/a.md", "img/logo.PNG", "old.md"]
+    assert relevant_paths(tmp_path, changes) == [
+        "guide/a.md",
+        "img/logo.PNG",
+        "old.md",
+        "pypress.json",
+        "theme/custom.css",
+    ]
 
 
 async def test_watch_reports_markdown_changes(tmp_path: Path) -> None:
@@ -35,7 +44,8 @@ async def test_watch_reports_markdown_changes(tmp_path: Path) -> None:
 
     task = asyncio.create_task(watch(tmp_path, on_change, stop_event=stop))
     await asyncio.sleep(0.3)
-    (tmp_path / "pypress.json").write_text("{}", encoding="utf-8")
+    (tmp_path / ".pypress").mkdir()
+    (tmp_path / ".pypress" / "index.json").write_text("{}", encoding="utf-8")
     (tmp_path / "page.md").write_text("# Page\n", encoding="utf-8")
     await asyncio.wait_for(changed.wait(), timeout=5)
     stop.set()

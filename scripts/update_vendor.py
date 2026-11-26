@@ -66,31 +66,22 @@ PACKAGES = (
         },
     ),
     Package(
-        "@fontsource-variable/inter",
-        "5.3.0",
-        "sha512-OupL48va4JNofb97w6NYeF9S7W/kHNKM0Er8Dem5nqi4jeOLrVJDoE8tZEpnMJmtkvNbB1EIPPwHcdkF6b1oUA==",
-        "fonts/inter",
+        "mermaid",
+        "12.3.0",
+        "sha512-4113TdXeLAsMruJ79OpFL5O8+LTFXhQqZ260rF3tgUmiNAtRm4Uume04I+65PRN6yZ69J4f8rVYWW8zRk65UYw==",
+        "vendor/mermaid",
         {
-            "files/inter-latin-wght-normal.woff2": "inter-latin-wght-normal.woff2",
-            "files/inter-latin-ext-wght-normal.woff2": (
-                "inter-latin-ext-wght-normal.woff2"
-            ),
-            "files/inter-latin-wght-italic.woff2": "inter-latin-wght-italic.woff2",
+            "dist/mermaid.min.js": "mermaid.min.js",
             "LICENSE": "LICENSE",
         },
     ),
     Package(
-        "@fontsource-variable/jetbrains-mono",
-        "5.3.0",
-        "sha512-F32xpS2NsGYoQi2ADSkKTgpJj7ozajsGgDJ8woTnqjmIB+dxDIqImjl4pXZVEExu8UFZ2ndhmX18EBS/hdz3Lw==",
-        "fonts/jetbrains-mono",
+        "lucide-static",
+        "1.81.0",
+        "sha512-/nmIqCSiLOHjt3w9Y0btakes2aaQoVOORovWFPxNqhGNhkhFBwQosB7Nc9CEjULeoHm641O+XsEMC2SndnUmJg==",
+        "vendor/lucide",
         {
-            "files/jetbrains-mono-latin-wght-normal.woff2": (
-                "jetbrains-mono-latin-wght-normal.woff2"
-            ),
-            "files/jetbrains-mono-latin-ext-wght-normal.woff2": (
-                "jetbrains-mono-latin-ext-wght-normal.woff2"
-            ),
+            "icon-nodes.json": "icon-nodes.json",
             "LICENSE": "LICENSE",
         },
     ),

@@ -6,9 +6,9 @@
 
   var MAX_RESULTS = 12;
   var dialog = document.getElementById("pp-search");
-  var input = document.getElementById("pp-search-input");
-  var list = document.getElementById("pp-search-results");
-  var isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  var input = document.getElementById("localsearch-input");
+  var list = document.getElementById("localsearch-list");
+  var SCOPE = "data-v-vp-local-search-box";
   var entries = null;
   var results = [];
   var selected = 0;
@@ -93,34 +93,49 @@
     return fragment;
   }
 
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    node.setAttribute(SCOPE, "");
+    return node;
+  }
+
+  function titleSpan(text, query, main) {
+    var span = el("span", main ? "title main" : "title");
+    var label = el("span", "text");
+    label.appendChild(highlightTerms(text, query));
+    span.appendChild(label);
+    if (!main) span.appendChild(el("span", "vpi-chevron-right local-search-icon"));
+    return span;
+  }
+
   function renderResults() {
     list.replaceChildren();
     var query = input.value.trim();
     if (!query) return;
     if (!results.length) {
-      var empty = document.createElement("li");
-      empty.className = "pp-result-empty";
-      empty.textContent = "No results for “" + query + "”";
+      var empty = el("li", "no-results", "No results for ");
+      empty.appendChild(el("strong", "", "“" + query + "”"));
       list.appendChild(empty);
       return;
     }
     results.forEach(function (entry, index) {
-      var item = document.createElement("li");
-      var link = document.createElement("a");
+      var item = el("li");
+      item.id = "localsearch-item-" + index;
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", String(index === selected));
+      var link = el("a", index === selected ? "result selected" : "result");
       link.href = entry.url;
-      link.id = "pp-result-" + index;
-      link.setAttribute("role", "option");
-      link.setAttribute("aria-selected", String(index === selected));
-      var title = document.createElement("span");
-      title.className = "pp-result-title";
-      title.appendChild(highlightTerms(entry.title, query));
-      link.appendChild(title);
+      var titles = el("div", "titles");
+      titles.appendChild(el("span", "title-icon", "#"));
       if (entry.trail) {
-        var trail = document.createElement("span");
-        trail.className = "pp-result-trail";
-        trail.textContent = entry.trail;
-        link.appendChild(trail);
+        entry.trail.split(" › ").forEach(function (part) { titles.appendChild(titleSpan(part, query, false)); });
       }
+      titles.appendChild(titleSpan(entry.title, query, true));
+      var wrapper = el("div");
+      wrapper.appendChild(titles);
+      link.appendChild(wrapper);
       link.addEventListener("mousemove", function () { select(index); });
       link.addEventListener("click", close);
       item.appendChild(link);
@@ -131,10 +146,11 @@
   function select(index) {
     if (!results.length) return;
     selected = (index + results.length) % results.length;
-    list.querySelectorAll("a").forEach(function (link, i) {
-      link.setAttribute("aria-selected", String(i === selected));
+    list.querySelectorAll("li[role=option]").forEach(function (item, i) {
+      item.setAttribute("aria-selected", String(i === selected));
+      item.firstChild.classList.toggle("selected", i === selected);
     });
-    var active = document.getElementById("pp-result-" + selected);
+    var active = document.getElementById("localsearch-item-" + selected);
     input.setAttribute("aria-activedescendant", active.id);
     active.scrollIntoView({ block: "nearest" });
   }
@@ -144,7 +160,7 @@
       results = search(input.value);
       selected = 0;
       renderResults();
-      if (results.length) input.setAttribute("aria-activedescendant", "pp-result-0");
+      if (results.length) input.setAttribute("aria-activedescendant", "localsearch-item-0");
       else input.removeAttribute("aria-activedescendant");
     });
   }
@@ -153,7 +169,7 @@
     if (!dialog.hidden) return;
     opener = document.activeElement;
     dialog.hidden = false;
-    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
     input.select();
     input.focus();
     update();
@@ -162,12 +178,12 @@
   function close() {
     if (dialog.hidden) return;
     dialog.hidden = true;
-    document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
     if (opener && opener.focus) opener.focus();
   }
 
   function trapFocus(event) {
-    var focusable = Array.prototype.slice.call(dialog.querySelectorAll("input, a[href]"));
+    var focusable = Array.prototype.slice.call(dialog.querySelectorAll("input, button, a[href]"));
     if (!focusable.length) return;
     var first = focusable[0];
     var last = focusable[focusable.length - 1];
@@ -199,9 +215,6 @@
     }
   }
 
-  document.querySelectorAll("[data-pp-shortcut]").forEach(function (kbd) {
-    kbd.textContent = isMac ? "⌘ K" : "Ctrl K";
-  });
   document.querySelectorAll("[data-pp-search-open]").forEach(function (button) {
     button.addEventListener("click", open);
   });
@@ -216,8 +229,12 @@
     }
   });
   dialog.addEventListener("keydown", onDialogKey);
-  dialog.addEventListener("click", function (event) {
-    if (event.target === dialog) close();
+  dialog.querySelectorAll("[data-pp-search-close]").forEach(function (control) {
+    control.addEventListener("click", close);
+  });
+  dialog.querySelector("form").addEventListener("submit", function (event) { event.preventDefault(); });
+  dialog.querySelector("form").addEventListener("reset", function () {
+    setTimeout(function () { update(); input.focus(); });
   });
   input.addEventListener("input", update);
 })();

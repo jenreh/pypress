@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import hashlib
 import json
 import logging
 import re
@@ -25,21 +26,21 @@ from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 from starlette.types import Scope
 
-from pypress import __version__, index_file, nav, scanner, watcher
+from pypress import __version__, config_file, index_file, nav, scanner, theme, watcher
+from pypress.icons import lucide_svg
 from pypress.index import nav_changed
 from pypress.markdown import split_frontmatter
 from pypress.models import Page, SiteIndex
 
-__all__ = ["Broadcaster", "create_app", "embed_json", "embed_source"]
+__all__ = ["Broadcaster", "asset_version", "create_app", "embed_source"]
 
 log = logging.getLogger(__name__)
 
 _STATIC_CACHE = "no-cache"
+_STATIC_DIR = Path(__file__).parent / "static"
 _SCRIPT_CLOSE = re.compile(r"</(script)", re.IGNORECASE)
 _HOME = "/"
 _PUBLIC_DIR = "public"
-_DEFAULT_LAYOUT = nav.PageLayout()
-_NOT_FOUND_SOURCE = "# Page not found\n\nThere is no page at this address.\n"
 
 
 class Broadcaster:
@@ -70,12 +71,36 @@ class Broadcaster:
 class _Site:
     root: Path
     index: SiteIndex
+    # The user's ``pypress.json``; its keys win over the generated config.
+    settings: dict[str, Any] = field(default_factory=dict)
     broadcaster: Broadcaster = field(default_factory=Broadcaster)
+    assets: str = __version__
+
+    def config(self) -> dict[str, Any]:
+        return theme.merge_config(nav.site_config(self.index), self.settings)
+
+    def title(self) -> str:
+        return str(self.config().get("title") or self.index.title)
+
+    def style_links(self) -> list[str]:
+        """URLs of the config's extra CSS files, versioned by modification time."""
+        links: list[str] = []
+        for style in nav.theme_styles(self.settings):
+            if file := _docs_file(self.root, style):
+                links.append(f"/{style}?v={file.stat().st_mtime_ns:x}")
+            else:
+                log.warning("Theme style %s not found", style)
+        return links
 
     async def refresh(self, paths: list[str]) -> None:
-        fresh = await asyncio.to_thread(index_file.sync, self.root)
-        changed = nav_changed(self.index, fresh)
-        self.index = fresh
+        """Reload the config if it changed, re-index if anything else did."""
+        changed = config_file.CONFIG_FILE in paths
+        if changed:
+            self.settings = await asyncio.to_thread(config_file.load, self.root)
+        if any(path != config_file.CONFIG_FILE for path in paths):
+            fresh = await asyncio.to_thread(index_file.sync, self.root)
+            changed = changed or nav_changed(self.index, fresh)
+            self.index = fresh
         self.broadcaster.publish(
             {"type": "reload", "path": paths[0], "paths": paths, "navChanged": changed}
         )
@@ -90,10 +115,13 @@ class _CachedStaticFiles(StaticFiles):
 
 def create_app(root: Path, *, watch: bool = True) -> Starlette:
     root = root.resolve()
-    site = _Site(root=root, index=SiteIndex(title=root.name))
+    site = _Site(
+        root=root, index=SiteIndex(title=root.name), assets=asset_version(_STATIC_DIR)
+    )
 
     @contextlib.asynccontextmanager
     async def lifespan(_app: Starlette) -> AsyncGenerator[None]:
+        site.settings = await asyncio.to_thread(config_file.load, root)
         site.index = await asyncio.to_thread(index_file.sync, root)
         task = asyncio.create_task(watcher.watch(root, site.refresh)) if watch else None
         if task is not None:
@@ -128,18 +156,28 @@ def _log_watcher_exit(task: asyncio.Task[None]) -> None:
         log.error("File watcher stopped, live reload is off: %r", error)
 
 
+def asset_version(folder: Path) -> str:
+    """Short fingerprint of every file below ``folder`` (paths, sizes, mtimes).
+
+    Goes into the ``?v=`` of asset URLs, so a browser that cached an older
+    file under a long ``max-age`` still fetches the new one.
+    """
+    digest = hashlib.sha256()
+    files = sorted(path for path in folder.rglob("*") if path.is_file())
+    for path in files:
+        stat = path.stat()
+        digest.update(
+            f"{path.relative_to(folder)}:{stat.st_size}:{stat.st_mtime_ns}\n".encode()
+        )
+    return digest.hexdigest()[:12]
+
+
 def embed_source(markdown: str) -> str:
     """Make Markdown safe inside ``<script type="text/markdown">``.
 
     ``static/js/app.js`` reverses both replacements.
     """
     return _SCRIPT_CLOSE.sub(r"<\\/\1", markdown.replace("<!--", "<\\!--"))
-
-
-def embed_json(data: object) -> str:
-    """JSON that is safe inside a ``<script type="application/json">`` tag."""
-    text = json.dumps(data, ensure_ascii=False)
-    return text.replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
 
 async def _index_json(request: Request) -> JSONResponse:
@@ -168,7 +206,10 @@ async def _content(request: Request) -> Response:
         return FileResponse(file)
     if url == _HOME:
         return _render(
-            request, None, site.index.title, nav.overview_markdown(site.index)
+            request,
+            None,
+            source=nav.overview_markdown(site.index, site.title()),
+            title=site.title(),
         )
     return _not_found(request)
 
@@ -179,11 +220,11 @@ async def _page_response(request: Request, page: Page) -> Response:
         return _not_found(request)
     source = await asyncio.to_thread(path.read_text, "utf-8", "replace")
     meta, _ = split_frontmatter(source)
-    return _render(request, page, page.title, source, layout=nav.page_layout(meta))
+    return _render(request, page, source=source, title=page.title, meta=meta)
 
 
 def _docs_file(root: Path, relative: str) -> Path | None:
-    """A non-Markdown file under the root, with the VitePress ``public/`` fallback."""
+    """A non-Markdown file under the root, with the ``public/`` fallback."""
     if not relative or scanner.is_hidden(relative) or relative.endswith(".md"):
         return None
     for candidate in (relative, f"{_PUBLIC_DIR}/{relative}"):
@@ -194,30 +235,39 @@ def _docs_file(root: Path, relative: str) -> Path | None:
 
 
 def _not_found(request: Request) -> Response:
-    return _render(request, None, "Page not found", _NOT_FOUND_SOURCE, status_code=404)
+    return _render(
+        request, None, source="", title="404", kind="not-found", status_code=404
+    )
 
 
 def _render(
     request: Request,
     page: Page | None,
-    title: str,
-    source: str,
     *,
-    layout: nav.PageLayout = _DEFAULT_LAYOUT,
+    source: str,
+    title: str,
+    meta: Mapping[str, Any] | None = None,
+    kind: theme.Kind = "doc",
     status_code: int = 200,
 ) -> Response:
-    index = _site(request).index
+    site = _site(request)
+    view = theme.page_view(
+        site.config(),
+        kind=kind,
+        path=page.path if page else "",
+        url=page.url if page else "/",
+        title=title,
+        meta=meta or {},
+    )
     context: Mapping[str, Any] = {
-        "site_title": index.title,
-        "page_title": title,
+        "view": view,
         "page_path": page.path if page else "",
         "page_dir": page.path.rpartition("/")[0] if page else "",
-        "top_links": nav.top_links(index, page),
-        "sidebar": nav.sidebar(index, page),
         "source": embed_source(source),
-        "layout": layout,
-        "home_json": embed_json(layout.home_data) if layout.home else "",
+        "theme_styles": site.style_links(),
+        "asset_version": site.assets,
         "version": __version__,
+        "lucide": lucide_svg,
     }
     templates: Jinja2Templates = request.app.state.templates
     return templates.TemplateResponse(

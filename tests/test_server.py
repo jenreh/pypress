@@ -8,13 +8,13 @@ import pytest
 from starlette.testclient import TestClient
 
 from pypress import server
+from pypress.config_file import CONFIG_FILE
 from pypress.index_file import INDEX_FILE, sync
 from pypress.server import (
     Broadcaster,
     _event_stream,
     _Site,
     create_app,
-    embed_json,
     embed_source,
 )
 
@@ -41,7 +41,7 @@ def test_home_page_embeds_raw_markdown(client: TestClient) -> None:
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/html")
     assert _source(response.text).startswith("---\ntitle: Fixture Home")
-    assert "<title>Fixture Home · Fixture Docs</title>" in response.text
+    assert "<title>Fixture Home | Fixture Docs</title>" in response.text
 
 
 def test_frontmatter_does_not_leak_into_shell(client: TestClient) -> None:
@@ -52,9 +52,12 @@ def test_frontmatter_does_not_leak_into_shell(client: TestClient) -> None:
 
 def test_page_has_nav_and_sidebar(client: TestClient) -> None:
     html = client.get("/guide/quickstart").text
-    assert '<a href="/guide/" aria-current="page">Guide</a>' in html
-    assert 'href="/guide/quickstart" aria-current="page">Quickstart</a>' in html
-    assert '<h2 class="pp-group-title">Advanced</h2>' in html
+    assert 'VPNavMenuLink VPNavBarMenuLink active" href="/guide/"' in html
+    assert 'href="/guide/quickstart" aria-current="page"' in html
+    assert "VPSidebarItem level-1 is-link is-active has-active" in html
+    assert ">Advanced</bdi>" in html
+    assert "pager-link prev" not in html
+    assert 'class="VPLink link pager-link next" href="/guide/"' in html
     assert 'data-page-path="guide/quickstart.md"' in html
     assert 'data-page-dir="guide"' in html
 
@@ -72,8 +75,9 @@ def test_404_does_not_reflect_the_url(client: TestClient) -> None:
 def test_unknown_url_is_404_in_layout(client: TestClient) -> None:
     response = client.get("/does/not/exist")
     assert response.status_code == 404
-    assert 'class="pp-topbar"' in response.text
-    assert "There is no page at" in _source(response.text)
+    assert 'class="VPNav"' in response.text
+    assert "PAGE NOT FOUND" in response.text
+    assert "<title>404 | Fixture Docs</title>" in response.text
 
 
 @pytest.mark.parametrize(
@@ -266,28 +270,34 @@ features:
 """
 
 
-def _home_data(html: str) -> dict:
-    start = html.index('<script type="application/json" id="pp-home-data">')
-    start = html.index(">", start) + 1
-    return json.loads(html[start : html.index("</script>", start)])
-
-
-def test_home_layout_embeds_hero_and_hides_sidebar(
+def test_home_layout_renders_hero_and_hides_sidebar(
     client: TestClient, docs: Path
 ) -> None:
     (docs / "index.md").write_text(HOME_PAGE, encoding="utf-8")
     html = client.get("/").text
-    assert 'class="pp-home pp-no-sidebar pp-no-aside"' in html
-    assert 'id="pp-home"' in html
-    data = _home_data(html)
-    assert data["hero"]["text"] == "Docs </script><b>x</b>"
-    assert data["features"] == [{"title": "Fast", "details": "Very & quick"}]
+    assert 'data-kind="home"' in html
+    assert "VPNavBar home top" in html
+    assert 'class="VPSidebar"' not in html
+    assert '<span dir="auto" class="name clip" data-v-vp-hero>Demo</span>' in html
+    assert 'class="VPButton no-icon medium brand" href="/installation"' in html
+    assert "<bdi data-v-vp-feature>Very &amp; quick</bdi>" not in html
+    assert "<bdi data-v-vp-feature>Very & quick</bdi>" in html
+    assert 'id="pp-doc"' in html
 
 
-def test_regular_page_has_no_home_data(client: TestClient) -> None:
+def test_lucide_feature_icon_is_inlined(client: TestClient, docs: Path) -> None:
+    page = "---\nlayout: home\nfeatures:\n  - {title: A, icon: 'lucide:rocket'}\n---\n"
+    (docs / "index.md").write_text(page, encoding="utf-8")
+    html = client.get("/").text
+    assert '<div class="icon" data-v-vp-feature><svg class="pp-lucide' in html
+
+
+def test_regular_page_is_a_doc_with_sidebar_and_aside(client: TestClient) -> None:
     html = client.get("/installation").text
-    assert 'class=""' in html
-    assert "pp-home-data" not in html
+    assert 'data-kind="doc"' in html
+    assert "VPDoc has-sidebar has-aside" in html
+    assert 'data-outline="2,2"' in html
+    assert 'data-line-numbers="true"' in html
 
 
 def test_sidebar_and_aside_false(client: TestClient, docs: Path) -> None:
@@ -295,12 +305,113 @@ def test_sidebar_and_aside_false(client: TestClient, docs: Path) -> None:
         "---\nsidebar: false\naside: false\n---\n# I\n", encoding="utf-8"
     )
     html = client.get("/installation").text
-    assert 'class=" pp-no-sidebar pp-no-aside"' in html
+    assert 'class="VPSidebar"' not in html
+    assert 'class="VPDoc"' in html
 
 
-def test_embed_json_is_script_safe() -> None:
-    embedded = embed_json({"a": "</script><!-- & ü"})
-    assert "<" not in embedded
-    assert ">" not in embedded
-    assert "&" not in embedded
-    assert json.loads(embedded) == {"a": "</script><!-- & ü"}
+def test_layout_page_has_no_doc_chrome(client: TestClient, docs: Path) -> None:
+    (docs / "installation.md").write_text("---\nlayout: page\n---\n# I\n")
+    html = client.get("/installation").text
+    assert 'class="VPPage"' in html
+    assert "VPDocFooter" not in html
+
+
+CONFIG = {
+    "title": "Configured",
+    "titleTemplate": ":title - Configured",
+    "styles": ["theme/custom.css", "missing.css"],
+    "themeConfig": {
+        "logo": "/logo.svg",
+        "nav": [
+            {"text": "Guide", "items": [{"text": "Start", "link": "/guide/quickstart"}]}
+        ],
+        "sidebar": {
+            "/guide/": [
+                {"text": "G", "items": [{"text": "Q", "link": "/guide/quickstart"}]}
+            ]
+        },
+        "socialLinks": [{"icon": "github", "link": "https://github.com/x/y"}],
+        "footer": {"message": "Made <b>here</b>", "copyright": "(c) 2026"},
+    },
+}
+
+
+def test_site_config_file(docs: Path) -> None:
+    (docs / CONFIG_FILE).write_text(json.dumps(CONFIG))
+    (docs / "theme").mkdir()
+    (docs / "theme" / "custom.css").write_text(":root{--x:1}")
+    with TestClient(create_app(docs, watch=False)) as client:
+        html = client.get("/guide/quickstart").text
+        css = client.get("/theme/custom.css")
+        home = client.get("/").text
+    assert "<title>Quickstart - Configured</title>" in html
+    assert 'href="/theme/custom.css?v=' in html
+    assert "missing.css" not in html
+    assert "VPFlyout VPNavMenuGroup VPNavBarMenuGroup active" in html
+    assert ">Installation</span>" not in html
+    assert ">G</bdi>" in html
+    assert 'aria-label="github"' in html
+    assert 'class="VPImage logo" src="/logo.svg"' in html
+    assert "VPFooter has-sidebar" in html
+    assert "Made <b>here</b>" in home
+    assert css.text == ":root{--x:1}"
+    assert json.loads((docs / CONFIG_FILE).read_text()) == CONFIG
+    assert "Configured" not in (docs / INDEX_FILE).read_text()
+
+
+def test_config_title_heads_the_overview(docs: Path) -> None:
+    (docs / "index.md").unlink()
+    (docs / CONFIG_FILE).write_text(json.dumps({"title": "Configured"}))
+    with TestClient(create_app(docs, watch=False)) as client:
+        html = client.get("/").text
+    assert "# Configured\n" in _source(html)
+
+
+async def test_config_change_reloads_without_rescan(
+    docs: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    site = _Site(root=docs, index=sync(docs))
+    events = site.broadcaster.subscribe()
+    pending = asyncio.ensure_future(anext(events))
+    await asyncio.sleep(0)
+
+    def no_sync(root: Path) -> None:
+        raise AssertionError("re-indexed on a config change")
+
+    monkeypatch.setattr(server.index_file, "sync", no_sync)
+    (docs / CONFIG_FILE).write_text(json.dumps({"title": "Live"}))
+    await site.refresh([CONFIG_FILE])
+
+    event = await pending
+    assert event["navChanged"] is True
+    assert site.title() == "Live"
+    await events.aclose()
+
+
+def test_asset_version_changes_with_files(tmp_path: Path) -> None:
+    (tmp_path / "js").mkdir()
+    script = tmp_path / "js" / "app.js"
+    script.write_text("old")
+    before = server.asset_version(tmp_path)
+    assert before == server.asset_version(tmp_path)
+    script.write_text("new code")
+    assert server.asset_version(tmp_path) != before
+    assert len(before) == 12
+
+
+def test_asset_urls_carry_the_fingerprint(client: TestClient) -> None:
+    html = client.get("/installation").text
+    version = server.asset_version(server._STATIC_DIR)
+    assert f"/_pypress/static/js/app.js?v={version}" in html
+    assert "?v=1.0.0" not in html
+
+
+def test_mermaid_script_is_offered_and_served(client: TestClient) -> None:
+    html = client.get("/installation").text
+    version = server.asset_version(server._STATIC_DIR)
+    src = f"/_pypress/static/vendor/mermaid/mermaid.min.js?v={version}"
+    assert f'data-mermaid-src="{src}"' in html
+    assert f'<script defer src="{src}"' not in html
+    script = client.get(src)
+    assert script.status_code == 200
+    assert "mermaid" in script.text[:2000]

@@ -11,7 +11,7 @@ import typer
 import uvicorn
 from rich.logging import RichHandler
 
-from pypress import __version__, index_file, scanner
+from pypress import __version__, config_file, index_file, scanner
 from pypress.index_file import INDEX_FILE
 from pypress.server import create_app
 
@@ -101,7 +101,7 @@ def main(
         bool, typer.Option("--watch/--no-watch", help="Live reload on changes.")
     ] = True,
     index_only: Annotated[
-        bool, typer.Option("--index-only", help="Sync pypress.json and exit.")
+        bool, typer.Option("--index-only", help="Write the page index and exit.")
     ] = False,
     log_level: Annotated[
         str, typer.Option(help="debug, info, warning or error.")
@@ -120,6 +120,7 @@ def main(
     _configure_logging(log_level)
     root = docs_dir.resolve()
     _check_docs(root)
+    config_file.load(root)
     site = index_file.sync(root)
     if not (root / "index.md").is_file():
         log.warning("No index.md in %s; the home page shows an overview", root)

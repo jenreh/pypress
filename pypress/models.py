@@ -1,4 +1,4 @@
-"""Data model of the site index stored in ``pypress.json``."""
+"""Data model of the page index cached in ``.pypress/index.json``."""
 
 from typing import Annotated, Literal
 
@@ -22,10 +22,11 @@ class Page(BaseModel):
     path: str
     title: str
     order: int = 0
-    hidden: bool = False
+    # True when ``order`` came from frontmatter.
+    explicit_order: bool = False
+    # ``<mtime_ns>:<size>`` of the file; unchanged files are not parsed again.
+    stamp: str = ""
     headings: list[Heading] = Field(default_factory=list)
-    # Set when ``order`` came from frontmatter; never written to pypress.json.
-    explicit_order: bool = Field(default=False, exclude=True)
 
     @property
     def url(self) -> str:
@@ -41,17 +42,15 @@ class Section(BaseModel):
     dir: str
     title: str
     order: int = 0
-    hidden: bool = False
     pages: list[Page] = Field(default_factory=list)
 
     def landing_page(self) -> Page | None:
-        """The section's ``index.md``, else its first visible page."""
-        visible = [page for page in self.pages if not page.hidden]
+        """The section's ``index.md``, else its first page."""
         own_index = f"{self.dir}/index.md"
-        for page in visible:
+        for page in self.pages:
             if page.path == own_index:
                 return page
-        return visible[0] if visible else None
+        return self.pages[0] if self.pages else None
 
 
 NavEntry = Annotated[Page | Section, Field(discriminator="type")]
@@ -59,6 +58,7 @@ NavEntry = Annotated[Page | Section, Field(discriminator="type")]
 
 class SiteIndex(BaseModel):
     version: int = INDEX_VERSION
+    # Generated default; the ``title`` of ``pypress.json`` wins.
     title: str
     nav: list[NavEntry] = Field(default_factory=list)
 

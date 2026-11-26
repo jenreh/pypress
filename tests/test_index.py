@@ -2,7 +2,14 @@ from pathlib import PurePosixPath
 
 import pytest
 
-from pypress.index import build, default_site_name, merge, nav_changed
+from pypress.index import (
+    assemble,
+    build,
+    cached_pages,
+    default_site_name,
+    nav_changed,
+)
+from pypress.markdown import parse_page
 from pypress.models import Page, Section, SiteIndex
 
 SOURCES = {
@@ -92,91 +99,54 @@ def test_build_empty_sources() -> None:
     assert build({}, "x") == SiteIndex(title="x", nav=[])
 
 
-# --- merge -----------------------------------------------------------------
+# --- cache -----------------------------------------------------------------
 
 
-def test_merge_without_stored_returns_fresh() -> None:
-    fresh = _fresh()
-    assert merge(fresh, None) is fresh
+def _stamped(sources: dict[str, str] | None = None) -> SiteIndex:
+    sources = SOURCES if sources is None else sources
+    parsed = {path: parse_page(text) for path, text in sources.items()}
+    return assemble(parsed, "fallback", dict.fromkeys(sources, "1:1"))
 
 
-def test_merge_keeps_user_owned_keys() -> None:
-    stored = _fresh()
-    stored.title = "My Site"
-    page = _entry(stored, "installation.md")
-    page.title, page.order, page.hidden = "Setup", 1, True
-    section = _section(stored, "guide")
-    section.title, section.order = "Handbook", 99
-    section.pages[2].title = "Fundamentals"
-
-    merged = merge(_fresh(), stored)
-
-    assert merged.title == "My Site"
-    assert _keys(merged.nav)[0] == "installation.md"
-    kept = _entry(merged, "installation.md")
-    assert (kept.title, kept.order, kept.hidden) == ("Setup", 1, True)
-    guide = _section(merged, "guide")
-    assert (guide.title, guide.order) == ("Handbook", 99)
-    assert _keys(merged.nav)[-1] == "guide"
-    assert guide.pages[2].title == "Fundamentals"
+def test_assemble_stores_stamps_and_explicit_order() -> None:
+    guide = _section(_stamped(), "guide")
+    assert guide.pages[0].stamp == "1:1"
+    assert guide.pages[0].explicit_order is True
+    assert guide.pages[1].explicit_order is False
 
 
-def test_merge_refreshes_headings() -> None:
-    stored = _fresh()
-    sources = {**SOURCES, "installation.md": "# Installation\n## Changed\n"}
-    merged = merge(_fresh(sources), stored)
-    page = _entry(merged, "installation.md")
-    assert isinstance(page, Page)
-    assert [h.text for h in page.headings] == ["Changed"]
+def test_cached_pages_without_stored_is_empty() -> None:
+    assert cached_pages(None, {"a.md": "1:1"}) == {}
 
 
-def test_merge_removes_deleted_files() -> None:
-    stored = _fresh()
-    sources = {k: v for k, v in SOURCES.items() if k != "zeta.md"}
-    sources.pop("api/reference.md")
-    merged = merge(_fresh(sources), stored)
-    assert "zeta.md" not in _keys(merged.nav)
-    assert "api" not in _keys(merged.nav)
+def test_cached_pages_reuses_unchanged_files_only() -> None:
+    stamps = dict.fromkeys(SOURCES, "1:1") | {"installation.md": "2:2"}
+    cached = cached_pages(_stamped(), stamps)
+    assert "installation.md" not in cached
+    assert "index.md" not in cached
+    assert set(cached) == set(SOURCES) - {"installation.md", "index.md"}
 
 
-def test_merge_appends_new_files_with_next_step() -> None:
-    stored = _fresh()
-    _entry(stored, "zeta.md").order = 55
-    sources = {**SOURCES, "alpha.md": "# Alpha", "beta.md": "# Beta"}
-    merged = merge(_fresh(sources), stored)
-    assert _keys(merged.nav)[-3:] == ["zeta.md", "alpha.md", "beta.md"]
-    assert [e.order for e in merged.nav[-2:]] == [60, 70]
+def test_cached_pages_rebuild_the_same_index() -> None:
+    stored = _stamped()
+    stamps = dict.fromkeys(SOURCES, "1:1")
+    parsed = cached_pages(stored, stamps) | {
+        "index.md": parse_page(SOURCES["index.md"])
+    }
+    assert assemble(parsed, "fallback", stamps) == stored
 
 
-def test_merge_new_file_frontmatter_order_wins() -> None:
-    stored = _fresh()
-    sources = {**SOURCES, "guide/new.md": "---\norder: 1\n---\n# New"}
-    merged = merge(_fresh(sources), stored)
-    guide = _section(merged, "guide")
-    assert guide.pages[0].path == "guide/new.md"
-    assert guide.pages[0].order == 1
-
-
-def test_merge_new_section_appended() -> None:
-    stored = _fresh()
-    merged = merge(_fresh({**SOURCES, "ops/run.md": "# Run"}), stored)
-    ops = _section(merged, "ops")
-    assert _keys(merged.nav)[-1] == "ops"
-    assert ops.order == 60
-    assert ops.pages[0].order == 10
-
-
-def test_merge_into_empty_stored_list() -> None:
-    merged = merge(_fresh({"a.md": "# A"}), SiteIndex(title="t", nav=[]))
-    assert [e.order for e in merged.nav] == [10]
+def test_cached_pages_skip_pages_without_stamp() -> None:
+    assert cached_pages(_fresh(), dict.fromkeys(SOURCES, "")) == {}
 
 
 # --- nav_changed -----------------------------------------------------------
 
 
-def test_nav_changed_ignores_headings() -> None:
+def test_nav_changed_ignores_headings_and_stamps() -> None:
     sources = {**SOURCES, "guide/basics.md": "# Basics\n## New heading\n"}
     assert not nav_changed(_fresh(), _fresh(sources))
+    assert not nav_changed(_fresh(), _stamped())
 
 
 def test_nav_changed_detects_new_page() -> None:

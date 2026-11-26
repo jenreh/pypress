@@ -1,0 +1,76 @@
+import json
+import logging
+from pathlib import Path
+
+import pytest
+
+from pypress.config_file import CONFIG_FILE, load, migrate_legacy
+
+
+def _write(root: Path, data: object) -> None:
+    (root / CONFIG_FILE).write_text(json.dumps(data), encoding="utf-8")
+
+
+def test_missing_config_is_empty(tmp_path: Path) -> None:
+    assert load(tmp_path) == {}
+
+
+def test_config_is_returned_as_written(tmp_path: Path) -> None:
+    config = {
+        "title": "Docs",
+        "themeConfig": {"nav": [{"text": "Guide", "link": "/guide/"}]},
+    }
+    _write(tmp_path, config)
+    assert load(tmp_path) == config
+
+
+@pytest.mark.parametrize(
+    ("raw", "message"),
+    [("{ not json", "Cannot read"), ("[1, 2]", "expected a JSON object")],
+)
+def test_unreadable_config_falls_back(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture, raw: str, message: str
+) -> None:
+    (tmp_path / CONFIG_FILE).write_text(raw, encoding="utf-8")
+    with caplog.at_level(logging.WARNING):
+        assert load(tmp_path) == {}
+    assert message in caplog.text
+    assert (tmp_path / CONFIG_FILE).read_text(encoding="utf-8") == raw
+
+
+def test_migrate_legacy_splits_theme_block() -> None:
+    legacy = {
+        "version": 1,
+        "title": "Site",
+        "theme": {
+            "logo": "/logo.svg",
+            "appearance": "dark",
+            "titleTemplate": ":title - Docs",
+            "markdown": {"lineNumbers": False},
+            "styles": ["custom.css"],
+        },
+        "nav": [{"type": "page", "path": "a.md", "title": "A"}],
+    }
+    assert migrate_legacy(legacy) == {
+        "title": "Site",
+        "appearance": "dark",
+        "titleTemplate": ":title - Docs",
+        "markdown": {"lineNumbers": False},
+        "styles": ["custom.css"],
+        "themeConfig": {"logo": "/logo.svg"},
+    }
+    assert migrate_legacy({"version": 1, "title": 3, "theme": [], "nav": []}) == {}
+
+
+def test_legacy_file_is_rewritten_once(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    _write(tmp_path, {"version": 1, "title": "Site", "nav": []})
+    with caplog.at_level(logging.INFO):
+        assert load(tmp_path) == {"title": "Site"}
+    assert "Converted" in caplog.text
+    text = (tmp_path / CONFIG_FILE).read_text(encoding="utf-8")
+    assert text == '{\n  "title": "Site"\n}\n'
+    caplog.clear()
+    assert load(tmp_path) == {"title": "Site"}
+    assert "Converted" not in caplog.text

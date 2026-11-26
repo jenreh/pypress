@@ -1,4 +1,4 @@
-"""Pure: build the site index from page sources and merge it with the stored one."""
+"""Pure: build the page index from parsed pages and reuse unchanged cache entries."""
 
 from collections.abc import Mapping, Sequence
 from pathlib import PurePath
@@ -7,7 +7,14 @@ from typing import Any
 from pypress.markdown import ParsedPage, humanize, parse_page
 from pypress.models import Page, Section, SiteIndex
 
-__all__ = ["ORDER_STEP", "build", "default_site_name", "merge", "nav_changed"]
+__all__ = [
+    "ORDER_STEP",
+    "assemble",
+    "build",
+    "cached_pages",
+    "default_site_name",
+    "nav_changed",
+]
 
 ORDER_STEP = 10
 _GENERIC_DOC_DIRS = {"doc", "docs", "documentation"}
@@ -17,7 +24,17 @@ _ROOT_INDEX = "index.md"
 def build(sources: Mapping[str, str], fallback_title: str) -> SiteIndex:
     """Fresh index from ``{relative posix path: markdown text}``."""
     parsed = {path: parse_page(text) for path, text in sources.items()}
-    pages = [_page(path, page) for path, page in parsed.items()]
+    return assemble(parsed, fallback_title)
+
+
+def assemble(
+    parsed: Mapping[str, ParsedPage],
+    fallback_title: str,
+    stamps: Mapping[str, str] | None = None,
+) -> SiteIndex:
+    """Index from ``{relative posix path: parsed page}``; stamps go to the pages."""
+    stamps = stamps or {}
+    pages = [_page(path, page, stamps.get(path, "")) for path, page in parsed.items()]
     root_pages: list[Page | Section] = [p for p in pages if "/" not in p.path]
     sections = _sections([p for p in pages if "/" in p.path])
     return SiteIndex(
@@ -26,15 +43,31 @@ def build(sources: Mapping[str, str], fallback_title: str) -> SiteIndex:
     )
 
 
-def merge(fresh: SiteIndex, stored: SiteIndex | None) -> SiteIndex:
-    """Keep user-owned keys of entries that still exist; refresh the rest."""
+def cached_pages(
+    stored: SiteIndex | None, stamps: Mapping[str, str]
+) -> dict[str, ParsedPage]:
+    """Parsed pages of ``stored`` whose file stamp is unchanged.
+
+    The root ``index.md`` is never reused: its ``# Heading`` is the site title.
+    """
     if stored is None:
-        return fresh
-    return SiteIndex(title=stored.title, nav=_merge_entries(fresh.nav, stored.nav))
+        return {}
+    return {
+        page.path: ParsedPage(
+            title=page.title,
+            h1=None,
+            order=page.order if page.explicit_order else None,
+            headings=tuple(page.headings),
+        )
+        for page in stored.all_pages()
+        if page.path != _ROOT_INDEX
+        and page.stamp
+        and stamps.get(page.path) == page.stamp
+    }
 
 
 def nav_changed(old: SiteIndex, new: SiteIndex) -> bool:
-    """True when anything but headings differs."""
+    """True when anything but headings and file stamps differs."""
     return _nav_shape(old) != _nav_shape(new)
 
 
@@ -45,13 +78,14 @@ def default_site_name(folder: PurePath) -> str:
     return folder.name or "Documentation"
 
 
-def _page(path: str, parsed: ParsedPage) -> Page:
+def _page(path: str, parsed: ParsedPage, stamp: str) -> Page:
     stem = PurePath(path).stem
     return Page(
         path=path,
         title=parsed.title or humanize(stem),
         order=parsed.order or 0,
         explicit_order=parsed.order is not None,
+        stamp=stamp,
         headings=list(parsed.headings),
     )
 
@@ -89,41 +123,6 @@ def _default_key(entry: Page | Section) -> tuple[int, bool, str]:
     return (entry.path.count("/"), not entry.is_index, entry.path.lower())
 
 
-def _merge_entries[E: Page | Section](
-    fresh: Sequence[E], stored: Sequence[Page | Section]
-) -> list[E]:
-    known = {_key(entry): entry for entry in stored}
-    kept = [
-        _keep_user_keys(entry, known[_key(entry)])
-        for entry in fresh
-        if _key(entry) in known
-    ]
-    added = [entry for entry in fresh if _key(entry) not in known]
-    next_order = _next_step(kept)
-    for entry in added:
-        if not _has_explicit_order(entry):
-            entry = _with_order(entry, next_order)
-            next_order += ORDER_STEP
-        kept.append(entry)
-    return sorted(kept, key=lambda entry: entry.order)
-
-
-def _keep_user_keys[E: Page | Section](fresh: E, stored: Page | Section) -> E:
-    update: dict[str, Any] = {
-        "title": stored.title,
-        "order": stored.order,
-        "hidden": stored.hidden,
-    }
-    if isinstance(fresh, Section) and isinstance(stored, Section):
-        update["pages"] = _merge_entries(fresh.pages, stored.pages)
-    return fresh.model_copy(update=update)
-
-
-def _next_step(entries: Sequence[Page | Section]) -> int:
-    highest = max((entry.order for entry in entries), default=0)
-    return (highest // ORDER_STEP + 1) * ORDER_STEP
-
-
 def _with_order[E: Page | Section](entry: E, order: int) -> E:
     return entry.model_copy(update={"order": order})
 
@@ -132,17 +131,12 @@ def _has_explicit_order(entry: Page | Section) -> bool:
     return isinstance(entry, Page) and entry.explicit_order
 
 
-def _key(entry: Page | Section) -> tuple[str, str]:
-    if isinstance(entry, Section):
-        return ("section", entry.dir)
-    return ("page", entry.path)
-
-
 def _nav_shape(index: SiteIndex) -> tuple[str, list[dict[str, Any]]]:
+    volatile = {"headings", "stamp"}
     shape = [
-        entry.model_dump(exclude={"pages": {"__all__": {"headings"}}})
+        entry.model_dump(exclude={"pages": {"__all__": volatile}})
         if isinstance(entry, Section)
-        else entry.model_dump(exclude={"headings"})
+        else entry.model_dump(exclude=volatile)
         for entry in index.nav
     ]
     return index.title, shape

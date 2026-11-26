@@ -8,26 +8,28 @@
   [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE.md)
   [![Python](https://img.shields.io/badge/python-3.14%2B-orange)](https://www.python.org)
 
-  [Install](#install) • [Usage](#usage) • [pypress.json](#pypressjson) • [Development](#development)
+  [Install](#install) • [Usage](#usage) • [Configuration](#configuration) • [Development](#development)
 
 </div>
 
 ---
 
-pypress scans a folder of Markdown files, writes a small index file, starts a
+pypress scans a folder of Markdown files, writes a small page index, starts a
 local web server and opens the site in your browser. The `.md` files are never
 converted to HTML on disk: the browser renders them with a bundled
 `markdown-it`.
 
-- Top bar with sections, sidebar with the pages of the current section, and an
-  "On this page" list from the headings.
+- A clean default theme: nav bar, sidebar, "On this page" outline, previous/next links and footer.
 - Live reload: save a file and the open page updates.
 - Search over titles and headings with <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>.
 - Light and dark mode.
-- VitePress compatible: frontmatter, `::: tip | info | warning | danger | details`
-  containers, the `layout: home` hero and feature cards, and `sidebar: false` /
-  `aside: false`. `node_modules`, `.vitepress` and `public` are skipped.
-- Works offline. All scripts and fonts are vendored in the package.
+- Markdown extras: frontmatter, `::: tip | info | warning | danger | details`
+  containers, GitHub alerts (`> [!NOTE]`), code line numbers and `{1,3-4}` line
+  highlights, Mermaid diagrams (```` ```mermaid ````), and the layouts `home`,
+  `doc` and `page`. Hidden folders, `node_modules` and `public` are skipped.
+- One optional config file: `pypress.json`, shaped like a VitePress config,
+  sets the nav bar, sidebar, logo, social links, footer and extra CSS.
+- Works offline. All scripts, styles and fonts are vendored in the package.
 
 ## Install
 
@@ -48,40 +50,49 @@ pypress docs
 | `--port` | `8000` | Port; the next free one is used if it is busy. |
 | `--open` / `--no-open` | open | Open the browser. |
 | `--watch` / `--no-watch` | watch | Live reload on file changes. |
-| `--index-only` | off | Write `pypress.json` and exit. |
+| `--index-only` | off | Write the page index and exit. |
 | `--log-level` | `info` | `debug`, `info`, `warning` or `error`. |
 | `--version` | | Print the version. |
 
 `index.md` is the home page. Each first level folder becomes a section in the
 top bar; deeper folders become groups in the sidebar.
 
-## pypress.json
+## Configuration
 
-The index lives at `<docs>/pypress.json`. It is plain JSON that you can edit
-and commit:
+pypress uses two files in the docs folder:
 
-```json
-{
-  "version": 1,
-  "title": "Site title",
-  "nav": [
-    {"type": "page", "path": "installation.md", "title": "Installation", "order": 10, "hidden": false, "headings": []},
-    {"type": "section", "dir": "ogm", "title": "OGM", "order": 20, "hidden": false,
-     "pages": [{"type": "page", "path": "ogm/quickstart.md", "title": "Quickstart", "order": 10, "hidden": false,
-                "headings": [{"level": 2, "text": "Install", "id": "install"}]}]}
-  ]
-}
-```
+- `pypress.json` is your site config. You write it; pypress never changes it.
+  It is optional and has the shape of a VitePress config:
 
-- `title`, `order` and `hidden` are yours: pypress keeps them for files that
-  still exist.
-- `headings` are refreshed on every scan.
-- New files are appended with the next order step (10, 20, …); a frontmatter
-  `order` wins. Deleted files are removed.
-- The file is only rewritten when something changed, atomically and with a
-  stable format.
+  ```json
+  {
+    "title": "My Docs",
+    "titleTemplate": ":title - My Docs",
+    "styles": ["custom.css"],
+    "themeConfig": {
+      "logo": "/logo.svg",
+      "nav": [
+        {"text": "Guide", "link": "/guide/", "activeMatch": "^/guide/"},
+        {"text": "More", "items": [{"text": "Changelog", "link": "/changelog"}]}
+      ],
+      "sidebar": {
+        "/guide/": [{"text": "Basics", "items": [{"text": "Install", "link": "/guide/install"}]}]
+      },
+      "socialLinks": [{"icon": "github", "link": "https://github.com/you/repo"}],
+      "footer": {"message": "Released under the MIT License."}
+    }
+  }
+  ```
 
-See [docs/usage/index-file.md](docs/usage/index-file.md) for details.
+  Without `themeConfig.nav` or `themeConfig.sidebar`, pypress builds them from
+  your folders. Saving the file reloads open pages.
+- `.pypress/index.json` is the page index: titles, order and headings of all
+  pages. pypress writes it and parses only files whose size or modification
+  time changed. It is a cache; add `.pypress/` to your `.gitignore`.
+
+An old `pypress.json` that still holds the page list is converted once at start.
+
+See [docs/usage/config.md](docs/usage/config.md) for details.
 
 ## Development
 
@@ -94,10 +105,12 @@ task serve-docs   # serve this project's docs with pypress
 task test         # pytest with coverage
 task lint         # ruff + ty
 task vendor       # re-download the pinned browser assets
+task vendor-theme -- ../site/node_modules  # rebuild the vendored theme CSS
 ```
 
 The project docs in [docs/](docs/index.md) describe the
-[CLI](docs/usage/cli.md), the [index file](docs/usage/index-file.md) and the
+[CLI](docs/usage/cli.md), the [frontmatter keys](docs/usage/frontmatter.md),
+the [index file](docs/usage/index-file.md) and the
 [architecture](docs/design/architecture.md). Vendored assets and their licences
 are listed in [pypress/static/vendor/VENDOR.md](pypress/static/vendor/VENDOR.md).
 

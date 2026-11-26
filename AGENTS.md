@@ -131,25 +131,34 @@ pypress/
 ├── __init__.py        # __version__
 ├── models.py          # pydantic models: Heading, Page, Section, SiteIndex
 ├── markdown.py        # pure: frontmatter, titles, h2/h3 headings, slugify
-├── index.py           # pure: build SiteIndex from sources, merge with stored
-├── nav.py             # pure: top bar, sidebar, lookups, /_pypress/index.json
+├── index.py           # pure: build SiteIndex, reuse unchanged cached pages
+├── nav.py             # pure: lookups, generated site config, search payload
+├── theme.py           # pure: site config -> view data of one page
 ├── scanner.py         # I/O: walk docs dir with ignore rules, safe_path()
-├── index_file.py      # I/O: load/save pypress.json atomically, sync()
+├── index_file.py      # I/O: load/save .pypress/index.json atomically, cached sync()
+├── config_file.py     # I/O: load the user's pypress.json, convert old format
 ├── watcher.py         # I/O: watchfiles.awatch, filter + debounce
+├── icons.py           # I/O: vendored Lucide icon data -> inline SVG
 ├── server.py          # Starlette app: pages, assets, SSE live reload
 ├── cli.py             # Typer entry point, uvicorn start
 ├── templates/layout.html.j2
-└── static/            # css/, js/ (app, search, slug), vendor/, fonts/
+└── static/            # css/, js/ (app, search, slug), vendor/ (default theme)
 ```
 
 Key rules:
 
 - Dependency direction is one way: `cli → server → index_file → index → markdown → models`
-  (`nav` sits beside `index`).
+  (`nav` and `theme` sit beside `index`).
+- `pypress.json` is the user's config (VitePress shape: site keys + `themeConfig`); pypress
+  never writes it. `.pypress/index.json` is the generated page index (cache, by mtime+size).
 - No Protocols, base classes, registries or config objects unless two real users exist.
 - The slug rule lives twice (`markdown.py`, `static/js/slug.js`); `tests/fixtures/slugs.json`
   keeps them identical.
 - Markdown is rendered only in the browser; Python never writes HTML files.
+- The layout is the vendored default theme: `layout.html.j2` uses its class names and
+  `data-v-vp-*` scope ids from `static/vendor/theme/theme.css`
+  (`scripts/build_theme.mjs`). Change markup and CSS together. Colours live in
+  `static/css/pypress.css` (skill-dojo palette).
 
 ---
 

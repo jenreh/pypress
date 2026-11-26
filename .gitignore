@@ -157,5 +157,5 @@ uploaded_files/
 uploads/
 
 # ─── pypress ─────────────────────────────────────────────────────────────────
-# Written by `pypress tests/fixtures/docs --index-only`; tests use copies.
-tests/fixtures/docs/pypress.json
+# Page index cache written by pypress into every docs folder.
+.pypress/
