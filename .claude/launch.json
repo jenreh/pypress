@@ -4,8 +4,29 @@
     {
       "name": "docs",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "pypress", "docs", "--no-open", "--port", "8123"],
+      "runtimeArgs": [
+        "run",
+        "pypress",
+        "docs",
+        "--no-open",
+        "--port",
+        "8123"
+      ],
       "port": 8123
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "run",
+        "python",
+        "-m",
+        "http.server",
+        "-d",
+        "site",
+        "8124"
+      ],
+      "port": 8124
     }
   ]
 }

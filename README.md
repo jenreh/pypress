@@ -63,6 +63,7 @@ pypress docs
 | `--open` / `--no-open` | open | Open the browser. |
 | `--watch` / `--no-watch` | watch | Live reload on file changes. |
 | `--index-only` | off | Write the page index (and a missing `pypress.json`) and exit. |
+| `--build OUT` | | Write the site as static files to `OUT` and exit. |
 | `--log-level` | `info` | `debug`, `info`, `warning` or `error`. |
 | `--version` | | Print the version. |
 
@@ -72,6 +73,10 @@ folders become groups in the sidebar.
 
 Hidden files and folders, folders whose name starts with `_`, `node_modules` and
 `public` are not read as pages. See [docs/usage/cli.md](docs/usage/cli.md).
+
+`pypress docs --build site` writes a static copy of the site to `site/`. Its
+links are relative, so it works on any web server, below any path, and when
+opened from disk.
 
 ## Configuration
 

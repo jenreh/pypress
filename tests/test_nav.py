@@ -4,10 +4,12 @@ from pypress.index import build
 from pypress.models import Page, Section, SiteIndex, page_url
 from pypress.nav import (
     default_config,
+    export_href,
     find_page,
     index_payload,
     overview_markdown,
     redirect_target,
+    site_base,
     site_config,
     theme_styles,
 )
@@ -167,3 +169,53 @@ def test_default_config_has_title_and_generated_navigation(index: SiteIndex) -> 
         "title": "Home",
         "themeConfig": {"nav": generated["nav"], "sidebar": generated["sidebar"]},
     }
+
+
+PAGE_URLS = frozenset({"/", "/installation", "/guide/", "/guide/quickstart"})
+
+
+@pytest.mark.parametrize(
+    ("link", "prefix", "expected"),
+    [
+        ("/installation", "", "installation.html"),
+        ("/guide/quickstart#first-steps", "", "guide/quickstart.html#first-steps"),
+        ("/guide/quickstart?x=1#a", "../", "../guide/quickstart.html?x=1#a"),
+        ("/guide/", "", "guide/index.html"),
+        ("/guide", "../", "../guide/index.html"),
+        ("/guide/quickstart.md", "", "guide/quickstart.html"),
+        ("/installation.html", "", "installation.html"),
+        ("/", "", "index.html"),
+        ("/", "../../", "../../index.html"),
+        ("/logo.svg", "../", "../logo.svg"),
+        ("/unknown", "", "unknown"),
+        ("/installation", "/repo/", "/repo/installation.html"),
+        ("/", "/repo/", "/repo/index.html"),
+        ("/logo.svg", "/", "/logo.svg"),
+        ("/public/favicon.svg", "/repo/", "/repo/favicon.svg"),
+        ("https://example.com/x", "../", "https://example.com/x"),
+        ("//cdn.example.com/x", "../", "//cdn.example.com/x"),
+        ("mailto:a@example.com", "../", "mailto:a@example.com"),
+        ("#top", "../", "#top"),
+        ("guide/quickstart", "../", "guide/quickstart"),
+    ],
+)
+def test_export_href(link: str, prefix: str, expected: str) -> None:
+    assert export_href(link, prefix=prefix, pages=PAGE_URLS) == expected
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (None, "/"),
+        ("/", "/"),
+        ("/repo/", "/repo/"),
+        ("repo", "/repo/"),
+        ("/a/b", "/a/b/"),
+        ("  /repo/  ", "/repo/"),
+        (42, None),
+        ("https://example.com/", None),
+        ("/repo?x", None),
+    ],
+)
+def test_site_base(value: object, expected: str | None) -> None:
+    assert site_base({} if value is None else {"base": value}) == expected

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
-from pypress import server
+from pypress import render, server
 from pypress.config_file import CONFIG_FILE
 from pypress.index_file import INDEX_FILE, sync
 from pypress.server import (
@@ -402,17 +402,33 @@ def test_asset_version_changes_with_files(tmp_path: Path) -> None:
 
 def test_asset_urls_carry_the_fingerprint(client: TestClient) -> None:
     html = client.get("/installation").text
-    version = server.asset_version(server._STATIC_DIR)
+    version = server.asset_version(render.STATIC_DIR)
     assert f"/_pypress/static/js/app.js?v={version}" in html
     assert "?v=1.0.0" not in html
 
 
 def test_mermaid_script_is_offered_and_served(client: TestClient) -> None:
     html = client.get("/installation").text
-    version = server.asset_version(server._STATIC_DIR)
+    version = server.asset_version(render.STATIC_DIR)
     src = f"/_pypress/static/vendor/mermaid/mermaid.min.js?v={version}"
     assert f'data-mermaid-src="{src}"' in html
     assert f'<script defer src="{src}"' not in html
     script = client.get(src)
     assert script.status_code == 200
     assert "mermaid" in script.text[:2000]
+
+
+def test_served_pages_keep_root_urls_and_live_reload(client: TestClient) -> None:
+    html = client.get("/guide/quickstart").text
+    assert 'data-pp-events="/_pypress/events"' in html
+    assert 'data-pp-index="/_pypress/index.json"' in html
+    assert "data-pp-prefix" not in html
+    assert 'href="/installation"' in html
+    assert ".html\"" not in _shell(html)
+
+
+def test_served_site_ignores_base(docs: Path) -> None:
+    (docs / CONFIG_FILE).write_text(json.dumps({"base": "/repo/"}), encoding="utf-8")
+    with TestClient(create_app(docs, watch=False)) as client:
+        html = client.get("/installation").text
+    assert "/repo/" not in html

@@ -64,6 +64,7 @@ top. The look of the theme goes into `themeConfig`:
 | `appearance` | `true` (default), `false` (light only), `"dark"`, `"force-dark"` or `"force-auto"`. |
 | `markdown` | `lineNumbers` (default `true`) and `tableWrapper` (`{"before": …, "after": …}` HTML around tables). |
 | `styles` | CSS files, relative to the docs folder, loaded after the default theme. |
+| `base` | Path the static site lives below, such as `"/my-repo/"`. Only `404.html` of [`--build`](cli.md#static-site) uses it; all other links are relative. Default `"/"`. |
 
 ### themeConfig keys
 

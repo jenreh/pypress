@@ -23,16 +23,19 @@ HTTP or watch the disk.
 | `index.py` | pure | Build the page index; reuse cached entries of unchanged files. |
 | `nav.py` | pure | Lookups, the generated site config (nav, sidebar), search payload. |
 | `theme.py` | pure | Resolve the site config into the view data of one page. |
-| `scanner.py` | I/O | Find Markdown files and guard paths against traversal. |
+| `scanner.py` | I/O | Find Markdown and other docs files; guard paths against traversal. |
 | `index_file.py` | I/O | Load and save `.pypress/index.json`; `sync()` runs the whole update. |
 | `config_file.py` | I/O | Load the user's `pypress.json`; convert the old format. |
 | `watcher.py` | I/O | Watch the folder and report changed files. |
 | `icons.py` | I/O | Read the vendored Lucide icons and build inline SVG. |
+| `render.py` | I/O | Render the layout shell of one page; served or exported links. |
 | `server.py` | I/O | Starlette app with pages, assets, index JSON and live reload. |
+| `build.py` | I/O | Write the site as static files (`--build`). |
 | `cli.py` | I/O | Command line entry point. |
 
-Calls go one way: `cli` uses `server`, `server` uses `config_file`,
-`index_file`, `nav` and `theme`, and those use `index`, `markdown` and `models`.
+Calls go one way: `cli` uses `server` and `build`, both use `render`,
+`config_file`, `index_file`, `nav` and `theme`, and those use `index`,
+`markdown` and `models`.
 
 ## The look
 
@@ -64,6 +67,12 @@ which links are active, previous and next pages, outline levels and footer.
    `highlight.js` colours the code with Shiki's GitHub colours.
    ```` ```mermaid ```` blocks become diagrams; `mermaid.min.js` loads only on
    pages that have one. The outline is built from the rendered headings.
+
+`--build` writes the same shell for every page into a file. `render.Links`
+then rewrites root links: `nav.export_href()` turns `/guide/setup` into
+`../guide/setup.html` relative to the page, and `app.js` does the same for
+links in the Markdown (body `data-pp-prefix`). The search index becomes
+`_pypress/index.js`, a script, because browsers block `fetch()` on `file://`.
 
 Python never turns Markdown into HTML. Heading ids come from the same slug rule
 on both sides, so links from search land on the right heading. The shared test

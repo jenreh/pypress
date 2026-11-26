@@ -1,7 +1,7 @@
 """Pure: navigation view data (top bar, sidebar, lookups) from the page index."""
 
 import re
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -10,10 +10,12 @@ from pypress.models import Page, Section, SiteIndex, page_url
 
 __all__ = [
     "default_config",
+    "export_href",
     "find_page",
     "index_payload",
     "overview_markdown",
     "redirect_target",
+    "site_base",
     "site_config",
     "theme_styles",
 ]
@@ -21,6 +23,12 @@ __all__ = [
 _ROOT_INDEX = "index.md"
 _PAGE_SUFFIXES = (".md", ".html")
 _STYLES_KEY = "styles"
+_BASE_KEY = "base"
+_HTML = ".html"
+_INDEX_HTML = "index.html"
+_PUBLIC_PREFIX = "/public/"
+_QUERY_OR_HASH = re.compile(r"[?#]")
+_BAD_BASE = re.compile(r"[?#:\\]|//")
 
 
 def find_page(index: SiteIndex, url: str) -> Page | None:
@@ -100,6 +108,37 @@ def index_payload(index: SiteIndex) -> dict[str, Any]:
         for page, section in _pages(index)
     ]
     return {"title": index.title, "pages": pages}
+
+
+def site_base(config: Mapping[str, Any]) -> str | None:
+    """``base`` of the site config as ``/x/``; ``/`` if unset, None if invalid."""
+    value = config.get(_BASE_KEY)
+    if value is None:
+        return "/"
+    if not isinstance(value, str) or _BAD_BASE.search(value.strip()):
+        return None
+    inner = value.strip().strip("/")
+    return f"/{inner}/" if inner else "/"
+
+
+def export_href(link: str, *, prefix: str, pages: Collection[str]) -> str:
+    """A root link as written into the exported site.
+
+    ``prefix`` leads from the page to the site root: ``../`` (relative, works
+    from disk too) or the ``base`` (``/repo/``). Pages end in ``.html``, folder
+    pages in ``index.html``; ``/public/x`` becomes ``x`` because the export
+    copies ``public/`` to the root. External, relative and ``#`` links stay.
+    """
+    if not link.startswith("/") or link.startswith("//"):
+        return link
+    path = _QUERY_OR_HASH.split(link, maxsplit=1)[0]
+    tail = link[len(path) :]
+    page = next((url for url in (path, *_url_candidates(path)) if url in pages), None)
+    if page is not None:
+        path = page + _INDEX_HTML if page.endswith("/") else page + _HTML
+    elif path.startswith(_PUBLIC_PREFIX):
+        path = path.removeprefix(_PUBLIC_PREFIX[:-1])
+    return prefix + path.removeprefix("/") + tail
 
 
 def overview_markdown(index: SiteIndex, title: str) -> str:

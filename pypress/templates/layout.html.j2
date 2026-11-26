@@ -2,10 +2,10 @@
     match static/vendor/theme/theme.css (scripts/build_theme.mjs). -#}
 {%- macro image(img, cls, scope="") -%}
 {%- if img.src -%}
-<img class="VPImage {{ cls }}" src="{{ img.src }}" alt="{{ img.alt }}" {{ scope | safe }} data-v-vp-image>
+<img class="VPImage {{ cls }}" src="{{ href(img.src) }}" alt="{{ img.alt }}" {{ scope | safe }} data-v-vp-image>
 {%- else -%}
-{%- if img.dark %}<img class="VPImage dark {{ cls }}" src="{{ img.dark }}" alt="{{ img.alt }}" {{ scope | safe }} data-v-vp-image>{% endif -%}
-{%- if img.light %}<img class="VPImage light {{ cls }}" src="{{ img.light }}" alt="{{ img.alt }}" {{ scope | safe }} data-v-vp-image>{% endif -%}
+{%- if img.dark %}<img class="VPImage dark {{ cls }}" src="{{ href(img.dark) }}" alt="{{ img.alt }}" {{ scope | safe }} data-v-vp-image>{% endif -%}
+{%- if img.light %}<img class="VPImage light {{ cls }}" src="{{ href(img.light) }}" alt="{{ img.alt }}" {{ scope | safe }} data-v-vp-image>{% endif -%}
 {%- endif -%}
 {%- endmacro -%}
 
@@ -14,7 +14,7 @@
 {%- endmacro -%}
 
 {%- macro menu_link(item, scope) -%}
-<li class="VPMenuLink" {{ scope | safe }} data-v-vp-menu-link><a class="VPLink link{% if item.active %} active{% endif %}" href="{{ item.link }}"{% if item.current %} aria-current="page"{% endif %}{{ ext(item.link) }} data-v-vp-menu-link data-v-vp-link><span dir="auto">{{ item.text | safe }}</span></a></li>
+<li class="VPMenuLink" {{ scope | safe }} data-v-vp-menu-link><a class="VPLink link{% if item.active %} active{% endif %}" href="{{ href(item.link) }}"{% if item.current %} aria-current="page"{% endif %}{{ ext(item.link) }} data-v-vp-menu-link data-v-vp-link><span dir="auto">{{ item.text | safe }}</span></a></li>
 {%- endmacro -%}
 
 {%- macro menu_group(group, scope) -%}
@@ -33,7 +33,7 @@
 {%- macro social_links(cls, scope) -%}
 <ul class="VPSocialLinks {{ cls }}" {{ scope | safe }} data-v-vp-social-links>
   {% for social in view.social_links %}
-  <li data-v-vp-social-links><a class="VPSocialLink no-icon" href="{{ social.link }}" aria-label="{{ social.label }}"{{ ext(social.link) }} data-v-vp-social-links data-v-vp-social-link>{% if social.lucide %}<span data-pp-svg>{{ lucide(social.lucide) }}</span>{% elif social.svg %}<span class="vp-icon" data-pp-svg>{{ social.svg | safe }}</span>{% else %}<span class="vpi-social-{{ social.icon }}"></span>{% endif %}</a></li>
+  <li data-v-vp-social-links><a class="VPSocialLink no-icon" href="{{ href(social.link) }}" aria-label="{{ social.label }}"{{ ext(social.link) }} data-v-vp-social-links data-v-vp-social-link>{% if social.lucide %}<span data-pp-svg>{{ lucide(social.lucide) }}</span>{% elif social.svg %}<span class="vp-icon" data-pp-svg>{{ social.svg | safe }}</span>{% else %}<span class="vpi-social-{{ social.icon }}"></span>{% endif %}</a></li>
   {% endfor %}
 </ul>
 {%- endmacro -%}
@@ -44,7 +44,7 @@
   <div class="item" data-v-vp-sidebar-item{% if item.collapsible and not item.link %} role="button" tabindex="0" data-pp-toggle{% endif %}>
     <div class="indicator" data-v-vp-sidebar-item></div>
     {% if item.link %}
-    <a class="VPLink link link" href="{{ item.link }}"{% if item.active %} aria-current="page"{% endif %}{{ ext(item.link) }} data-v-vp-sidebar-item data-v-vp-link><{{ item.text_tag }} class="text" data-v-vp-sidebar-item><bdi data-v-vp-sidebar-item>{{ item.text | safe }}</bdi></{{ item.text_tag }}></a>
+    <a class="VPLink link link" href="{{ href(item.link) }}"{% if item.active %} aria-current="page"{% endif %}{{ ext(item.link) }} data-v-vp-sidebar-item data-v-vp-link><{{ item.text_tag }} class="text" data-v-vp-sidebar-item><bdi data-v-vp-sidebar-item>{{ item.text | safe }}</bdi></{{ item.text_tag }}></a>
     {% else %}
     <{{ item.text_tag }} class="text" data-v-vp-sidebar-item><bdi data-v-vp-sidebar-item>{{ item.text | safe }}</bdi></{{ item.text_tag }}>
     {% endif %}
@@ -69,12 +69,12 @@
     {% for item in view.nav %}
     <li data-v-vp-nav-menu>
       {% if item.link %}
-      <a class="VPLink link VPNavMenuLink {{ 'VPNavScreenMenuLink' if screen else 'VPNavBarMenuLink' }}{% if item.active %} active{% endif %}" href="{{ item.link }}"{% if item.current %} aria-current="page"{% endif %}{{ ext(item.link) }} data-v-vp-nav-menu data-v-vp-nav-menu-link data-v-vp-link><span dir="auto" data-v-vp-nav-menu-link>{{ item.text | safe }}</span></a>
+      <a class="VPLink link VPNavMenuLink {{ 'VPNavScreenMenuLink' if screen else 'VPNavBarMenuLink' }}{% if item.active %} active{% endif %}" href="{{ href(item.link) }}"{% if item.current %} aria-current="page"{% endif %}{{ ext(item.link) }} data-v-vp-nav-menu data-v-vp-nav-menu-link data-v-vp-link><span dir="auto" data-v-vp-nav-menu-link>{{ item.text | safe }}</span></a>
       {% elif screen %}
       <div class="VPNavMenuGroup VPNavScreenMenuGroup{% if item.active %} active{% endif %}" data-v-vp-nav-menu data-v-vp-nav-menu-group>
         <button type="button" class="button" aria-expanded="false" aria-controls="NavScreenGroup-{{ loop.index }}" data-pp-screen-group data-v-vp-nav-menu-group><span class="button-text" dir="auto" data-v-vp-nav-menu-group>{{ item.text | safe }}</span><span class="vpi-plus button-icon" aria-hidden="true" data-v-vp-nav-menu-group></span></button>
         <ul id="NavScreenGroup-{{ loop.index }}" class="items" style="display: none;" data-v-vp-nav-menu-group>
-          {% for child in item.items %}{% if child.items %}{{ menu_group(child, "data-v-vp-nav-menu-group") }}{% else %}<li class="VPMenuLink" data-v-vp-nav-menu-group data-v-vp-menu-link><a class="VPLink link VPNavScreenMenuGroupLink{% if child.active %} active{% endif %}" href="{{ child.link }}"{{ ext(child.link) }} data-v-vp-menu-link data-v-vp-link><span dir="auto">{{ child.text | safe }}</span></a></li>{% endif %}{% endfor %}
+          {% for child in item.items %}{% if child.items %}{{ menu_group(child, "data-v-vp-nav-menu-group") }}{% else %}<li class="VPMenuLink" data-v-vp-nav-menu-group data-v-vp-menu-link><a class="VPLink link VPNavScreenMenuGroupLink{% if child.active %} active{% endif %}" href="{{ href(child.link) }}"{{ ext(child.link) }} data-v-vp-menu-link data-v-vp-link><span dir="auto">{{ child.text | safe }}</span></a></li>{% endif %}{% endfor %}
         </ul>
       </div>
       {% else %}
@@ -114,24 +114,27 @@
     })();
   </script>
   <script id="check-mac-os">document.documentElement.classList.toggle("mac", /Mac|iPhone|iPod|iPad/i.test(navigator.platform));</script>
-  <link rel="icon" href="/_pypress/static/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/_pypress/static/vendor/theme/fonts/inter-roman-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/_pypress/static/vendor/theme/theme.css?v={{ asset_version }}">
-  <link rel="stylesheet" href="/_pypress/static/css/pypress.css?v={{ asset_version }}">
-  {% for href in theme_styles %}
-  <link rel="stylesheet" href="{{ href }}">
+  <link rel="icon" href="{{ static }}/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="{{ static }}/vendor/theme/fonts/inter-roman-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ static }}/vendor/theme/theme.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="{{ static }}/css/pypress.css?v={{ asset_version }}">
+  {% for style in theme_styles %}
+  <link rel="stylesheet" href="{{ style }}">
   {% endfor %}
-  <script defer src="/_pypress/static/vendor/markdown-it/markdown-it.min.js?v={{ asset_version }}"></script>
-  <script defer src="/_pypress/static/vendor/markdown-it-container/markdown-it-container.min.js?v={{ asset_version }}"></script>
-  <script defer src="/_pypress/static/vendor/highlight/highlight.min.js?v={{ asset_version }}"></script>
-  <script defer src="/_pypress/static/vendor/highlight/dockerfile.min.js?v={{ asset_version }}"></script>
-  <script defer src="/_pypress/static/js/slug.js?v={{ asset_version }}"></script>
-  <script defer src="/_pypress/static/js/app.js?v={{ asset_version }}"></script>
-  <script defer src="/_pypress/static/js/search.js?v={{ asset_version }}"></script>
+  <script defer src="{{ static }}/vendor/markdown-it/markdown-it.min.js?v={{ asset_version }}"></script>
+  <script defer src="{{ static }}/vendor/markdown-it-container/markdown-it-container.min.js?v={{ asset_version }}"></script>
+  <script defer src="{{ static }}/vendor/highlight/highlight.min.js?v={{ asset_version }}"></script>
+  <script defer src="{{ static }}/vendor/highlight/dockerfile.min.js?v={{ asset_version }}"></script>
+  <script defer src="{{ static }}/js/slug.js?v={{ asset_version }}"></script>
+  <script defer src="{{ static }}/js/app.js?v={{ asset_version }}"></script>
+  <script defer src="{{ static }}/js/search.js?v={{ asset_version }}"></script>
 </head>
 <body data-page-path="{{ page_path }}" data-page-dir="{{ page_dir }}" data-kind="{{ view.kind }}"
       data-line-numbers="{{ 'true' if view.line_numbers else 'false' }}"
-      data-mermaid-src="/_pypress/static/vendor/mermaid/mermaid.min.js?v={{ asset_version }}"
+      data-pp-index="{{ index_url }}"
+      {%- if events_url %} data-pp-events="{{ events_url }}"{% endif %}
+      {%- if html_links %} data-pp-prefix="{{ prefix }}"{% endif %}
+      data-mermaid-src="{{ static }}/vendor/mermaid/mermaid.min.js?v={{ asset_version }}"
       {%- if view.table_wrapper[0] or view.table_wrapper[1] %} data-table-before="{{ view.table_wrapper[0] }}" data-table-after="{{ view.table_wrapper[1] }}"{% endif %}
       {%- if view.outline %} data-outline="{{ view.outline[0] }},{{ view.outline[1] }}"{% endif %}>
 <div id="app">
@@ -146,7 +149,7 @@
         <div class="container" data-v-vp-nav-bar>
           <div class="title" data-v-vp-nav-bar>
             <div class="VPNavBarTitle{% if view.has_sidebar %} has-sidebar{% endif %}" data-v-vp-nav-bar data-v-vp-nav-bar-title>
-              <a class="title" href="/" data-v-vp-nav-bar-title>
+              <a class="title" href="{{ href('/') }}" data-v-vp-nav-bar-title>
                 {%- if view.logo %}{{ image(view.logo, "logo", "data-v-vp-nav-bar-title") }}{% endif -%}
                 {%- if view.show_site_title %}<span dir="auto" data-v-vp-nav-bar-title>{{ view.site_title | safe }}</span>{% endif -%}
               </a>
@@ -252,7 +255,7 @@
       <h1 class="title" data-v-vp-not-found><bdi data-v-vp-not-found>PAGE NOT FOUND</bdi></h1>
       <div class="divider" data-v-vp-not-found></div>
       <blockquote class="quote" data-v-vp-not-found><bdi data-v-vp-not-found>But if you don't change your direction, and if you keep looking, you may end up where you are heading.</bdi></blockquote>
-      <div class="action" data-v-vp-not-found><a class="link" href="/" aria-label="go to home" data-v-vp-not-found><bdi data-v-vp-not-found>Take me home</bdi></a></div>
+      <div class="action" data-v-vp-not-found><a class="link" href="{{ href('/') }}" aria-label="go to home" data-v-vp-not-found><bdi data-v-vp-not-found>Take me home</bdi></a></div>
     </div>
     {% elif view.kind == "home" %}
     <div class="VPHome" data-v-vp-content data-v-vp-home>
@@ -269,7 +272,7 @@
             {% if hero.actions %}
             <div class="actions" data-v-vp-hero>
               {% for action in hero.actions if action is mapping %}
-              <div class="action" data-v-vp-hero><a class="VPButton no-icon medium {{ action.theme or 'brand' }}" href="{{ action.link }}"{{ ext(action.link) }} data-v-vp-hero data-v-vp-button>{{ action.text }}</a></div>
+              <div class="action" data-v-vp-hero><a class="VPButton no-icon medium {{ action.theme or 'brand' }}" href="{{ href(action.link) }}"{{ ext(action.link) }} data-v-vp-hero data-v-vp-button>{{ action.text }}</a></div>
               {% endfor %}
             </div>
             {% endif %}
@@ -291,7 +294,7 @@
           <ul class="items" data-v-vp-features>
             {% for feature in view.features %}
             <li class="item {{ view.features_grid }}" data-v-vp-features>
-              <{{ 'a' if feature.link else 'div' }} class="VPLink{% if feature.link %} link{% endif %} no-icon VPFeature"{% if feature.link %} href="{{ feature.link }}"{{ ext(feature.link) }}{% endif %} data-v-vp-features data-v-vp-feature data-v-vp-link>
+              <{{ 'a' if feature.link else 'div' }} class="VPLink{% if feature.link %} link{% endif %} no-icon VPFeature"{% if feature.link %} href="{{ href(feature.link) }}"{{ ext(feature.link) }}{% endif %} data-v-vp-features data-v-vp-feature data-v-vp-link>
                 <article class="box" data-v-vp-feature>
                   {% if feature.icon_image %}{{ image(feature.icon_image, "", 'data-v-vp-feature height="48" width="48"') }}
                   {% elif feature.lucide %}<div class="icon" data-v-vp-feature>{{ lucide(feature.lucide) }}</div>
@@ -348,10 +351,10 @@
               <nav class="prev-next" aria-labelledby="doc-footer-aria-label" data-v-vp-doc-footer>
                 <span class="visually-hidden" id="doc-footer-aria-label" data-v-vp-doc-footer>Pager</span>
                 <div class="pager" data-v-vp-doc-footer>
-                  {% if view.prev %}<a class="VPLink link pager-link prev" href="{{ view.prev.link }}" data-v-vp-doc-footer data-v-vp-link><span class="desc" data-v-vp-doc-footer>{{ view.labels.prev | safe }}</span><span class="title" data-v-vp-doc-footer><bdi data-v-vp-doc-footer>{{ view.prev.text | safe }}</bdi></span></a>{% endif %}
+                  {% if view.prev %}<a class="VPLink link pager-link prev" href="{{ href(view.prev.link) }}" data-v-vp-doc-footer data-v-vp-link><span class="desc" data-v-vp-doc-footer>{{ view.labels.prev | safe }}</span><span class="title" data-v-vp-doc-footer><bdi data-v-vp-doc-footer>{{ view.prev.text | safe }}</bdi></span></a>{% endif %}
                 </div>
                 <div class="pager" data-v-vp-doc-footer>
-                  {% if view.next %}<a class="VPLink link pager-link next" href="{{ view.next.link }}" data-v-vp-doc-footer data-v-vp-link><span class="desc" data-v-vp-doc-footer>{{ view.labels.next | safe }}</span><span class="title" data-v-vp-doc-footer><bdi data-v-vp-doc-footer>{{ view.next.text | safe }}</bdi></span></a>{% endif %}
+                  {% if view.next %}<a class="VPLink link pager-link next" href="{{ href(view.next.link) }}" data-v-vp-doc-footer data-v-vp-link><span class="desc" data-v-vp-doc-footer>{{ view.labels.next | safe }}</span><span class="title" data-v-vp-doc-footer><bdi data-v-vp-doc-footer>{{ view.next.text | safe }}</bdi></span></a>{% endif %}
                 </div>
               </nav>
             </footer>

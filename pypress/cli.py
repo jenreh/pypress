@@ -5,14 +5,15 @@ import logging
 import socket
 import webbrowser
 from pathlib import Path
-from typing import Annotated, override
+from typing import Annotated, Any, override
 
 import typer
 import uvicorn
 from rich.logging import RichHandler
 
-from pypress import __version__, config_file, index_file, scanner
+from pypress import __version__, build, config_file, index_file, scanner
 from pypress.index_file import INDEX_FILE
+from pypress.models import SiteIndex
 from pypress.server import create_app
 
 __all__ = ["app", "find_free_port"]
@@ -103,6 +104,12 @@ def main(
     index_only: Annotated[
         bool, typer.Option("--index-only", help="Write the page index and exit.")
     ] = False,
+    build_dir: Annotated[
+        Path | None,
+        typer.Option(
+            "--build", metavar="OUT", help="Write a static site to OUT and exit."
+        ),
+    ] = None,
     log_level: Annotated[
         str, typer.Option(help="debug, info, warning or error.")
     ] = "info",
@@ -117,15 +124,20 @@ def main(
     log_level = log_level.lower()
     if log_level not in _LOG_LEVELS:
         raise typer.BadParameter(f"choose one of {', '.join(_LOG_LEVELS)}")
+    if index_only and build_dir is not None:
+        raise typer.BadParameter("use either --index-only or --build")
     _configure_logging(log_level)
     root = docs_dir.resolve()
     _check_docs(root)
     site = index_file.sync(root)
-    config_file.load_or_create(root, site)
+    settings = config_file.load_or_create(root, site)
     if not (root / "index.md").is_file():
         log.warning("No index.md in %s; the home page shows an overview", root)
     if index_only:
         log.info("Indexed %d pages into %s", len(site.all_pages()), root / INDEX_FILE)
+        return
+    if build_dir is not None:
+        _build(root, build_dir, site, settings)
         return
     free_port = find_free_port(host, port)
     if free_port != port:
@@ -138,6 +150,14 @@ def main(
         watch=watch,
         level=log_level,
     )
+
+
+def _build(root: Path, out: Path, site: SiteIndex, settings: dict[str, Any]) -> None:
+    try:
+        build.build_site(root, out, site, settings)
+    except build.BuildError as error:
+        log.error("Cannot build: %s", error)
+        raise typer.Exit(code=2) from error
 
 
 def _serve(

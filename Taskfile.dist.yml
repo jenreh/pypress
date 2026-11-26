@@ -113,6 +113,10 @@ tasks:
     desc: Serve the project docs with pypress (live reload)
     cmd: uv run pypress docs
 
+  build-docs:
+    desc: Write the project docs as a static site to site/
+    cmd: uv run pypress docs --build site
+
   vendor:
     desc: Download the pinned browser assets into pypress/static
     cmd: uv run python scripts/update_vendor.py

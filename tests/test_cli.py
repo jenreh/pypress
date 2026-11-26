@@ -47,6 +47,37 @@ def test_index_only_converts_old_config(docs: Path) -> None:
     assert config == {"title": "Old", "themeConfig": {"logo": "/l.svg"}}
 
 
+def test_build_writes_site_without_serving(
+    docs: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(cli, "_serve", _fail_serve)
+    out = tmp_path / "site"
+    result = runner.invoke(app, [str(docs), "--build", str(out)])
+    assert result.exit_code == 0, result.output
+    assert (out / "guide" / "quickstart.html").is_file()
+    assert (docs / CONFIG_FILE).is_file()
+
+
+def test_build_with_index_only_fails(docs: Path, tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    result = runner.invoke(app, [str(docs), "--build", str(out), "--index-only"])
+    assert result.exit_code != 0
+    assert not out.exists()
+
+
+def test_build_refusal_exits_2(docs: Path, tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    out.mkdir()
+    (out / "keep.txt").write_text("mine", encoding="utf-8")
+    result = runner.invoke(app, [str(docs), "--build", str(out)])
+    assert result.exit_code == 2
+    assert "not empty" in result.output
+
+
+def _fail_serve(*args: Any, **kwargs: Any) -> None:
+    raise AssertionError("build must not serve")
+
+
 def test_missing_dir_fails(tmp_path: Path) -> None:
     result = runner.invoke(app, [str(tmp_path / "nope"), "--index-only"])
     assert result.exit_code == 2

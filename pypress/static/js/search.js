@@ -1,5 +1,7 @@
 /*
- * ⌘K / Ctrl+K search over page titles and headings from /_pypress/index.json.
+ * ⌘K / Ctrl+K search over page titles and headings from the page index
+ * (body data-pp-index): JSON when served, a script setting
+ * window.pypressIndex in an exported site, so search works from disk too.
  */
 (function () {
   "use strict";
@@ -14,19 +16,37 @@
   var selected = 0;
   var opener = null;
 
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      if (window.pypressIndex) return resolve(window.pypressIndex);
+      var script = document.createElement("script");
+      script.src = src;
+      script.onload = function () { resolve(window.pypressIndex); };
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  function loadIndex() {
+    var src = document.body.dataset.ppIndex || "/_pypress/index.json";
+    if (/\.js$/.test(src)) return loadScript(src);
+    return fetch(src, { cache: "no-store" }).then(function (response) { return response.json(); });
+  }
+
   function load() {
     if (entries) return Promise.resolve(entries);
-    return fetch("/_pypress/index.json", { cache: "no-store" })
-      .then(function (response) { return response.json(); })
+    var prefix = document.body.dataset.ppPrefix || "";
+    return loadIndex()
       .then(function (index) {
         entries = [];
         index.pages.forEach(function (page) {
           var trail = page.section ? [page.section] : [];
-          entries.push({ title: page.title, url: page.url, trail: trail.join(" › "), boost: 2 });
+          var url = prefix + page.url;
+          entries.push({ title: page.title, url: url, trail: trail.join(" › "), boost: 2 });
           page.headings.forEach(function (heading) {
             entries.push({
               title: heading.text,
-              url: page.url + "#" + heading.id,
+              url: url + "#" + heading.id,
               trail: trail.concat(page.title).join(" › "),
               boost: heading.level === 2 ? 1 : 0.5,
             });

@@ -17,6 +17,10 @@
   var pageDir = body.dataset.pageDir || "";
   var pagePath = body.dataset.pagePath || "";
   var lineNumbers = body.dataset.lineNumbers === "true";
+  // Exported sites: root links start with the prefix to the site root
+  // ("../" or the base) and pages end in .html.
+  var exported = body.hasAttribute("data-pp-prefix");
+  var sitePrefix = body.dataset.ppPrefix || "";
 
   function $(selector, root) { return (root || document).querySelector(selector); }
   function $$(selector, root) { return Array.prototype.slice.call((root || document).querySelectorAll(selector)); }
@@ -39,7 +43,20 @@
     return "/" + stem;
   }
 
-  function resolveHref(href) {
+  // Root path as written into an exported site (mirrors nav.export_href);
+  // unchanged when served. public/ is copied to the site root.
+  function siteUrl(pathname, isPage) {
+    if (!exported) return pathname;
+    pathname = pathname.replace(/^\/public\//, "/");
+    if (isPage && /\/$/.test(pathname)) {
+      pathname += "index.html";
+    } else if (isPage && !/\.[^/]*$/.test(pathname)) {
+      pathname += ".html";
+    }
+    return sitePrefix + pathname.slice(1);
+  }
+
+  function resolveHref(href, isLink) {
     if (!href || href.charAt(0) === "#" || SCHEME.test(href) || href.indexOf("//") === 0) {
       return href;
     }
@@ -50,14 +67,14 @@
     } catch (error) {
       return href;
     }
-    if (!/\.md$/.test(url.pathname)) return url.pathname + url.search + url.hash;
+    if (!/\.md$/.test(url.pathname)) return siteUrl(url.pathname, isLink) + url.search + url.hash;
     var path;
     try {
       path = decodeURI(url.pathname);
     } catch (error) {
       return href;
     }
-    return encodeURI(pageUrl(path.slice(1))) + url.search + url.hash;
+    return siteUrl(encodeURI(pageUrl(path.slice(1))), true) + url.search + url.hash;
   }
 
   // ── Renderer ───────────────────────────────────────────────────────────
@@ -209,7 +226,7 @@
 
   function rewriteLinks(tokens, idx, options, env, self) {
     var token = tokens[idx];
-    var href = resolveHref(token.attrGet("href"));
+    var href = resolveHref(token.attrGet("href"), true);
     token.attrSet("href", href);
     if (href && EXTERNAL.test(href) && !/^mailto:|^tel:/i.test(href)) {
       token.attrSet("target", "_blank");
@@ -231,7 +248,7 @@
     md.renderer.rules.pp_alert_close = function () { return "</div>\n"; };
     var image = md.renderer.rules.image;
     md.renderer.rules.image = function (tokens, idx, options, env, self) {
-      tokens[idx].attrSet("src", resolveHref(tokens[idx].attrGet("src")));
+      tokens[idx].attrSet("src", resolveHref(tokens[idx].attrGet("src"), false));
       return image(tokens, idx, options, env, self);
     };
     var tableBefore = body.dataset.tableBefore || "";
@@ -733,9 +750,10 @@
   }
 
   function connectLiveReload() {
-    if (!window.EventSource) return;
+    var eventsUrl = body.dataset.ppEvents;
+    if (!window.EventSource || !eventsUrl) return;
     var lostConnection = false;
-    var events = new EventSource("/_pypress/events");
+    var events = new EventSource(eventsUrl);
     events.onmessage = function (message) {
       var event = JSON.parse(message.data);
       if (event.type === "hello") {
