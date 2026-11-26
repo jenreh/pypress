@@ -41,7 +41,7 @@ tasks:
       skill-dojo; skill-dojo-web only with --web.
     vars:
       PACKAGES: >-
-        pypress
+        pypress-toolkit
     cmds:
       - rm -rf dist
       - for: { var: PACKAGES, split: " " }
