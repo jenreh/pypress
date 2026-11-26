@@ -1,6 +1,6 @@
 [project]
 name = "pypress"
-version = "1.0.0"
+version = "1.0.1"
 description = "Serve a folder of Markdown files as a documentation site, no build step."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -60,7 +60,7 @@ include = [
 
 [tool.bumpversion]
 commit = false
-current_version = "1.0.0"
+current_version = "1.0.1"
 tag = false
 allow-dirty = false
 
