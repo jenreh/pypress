@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "title": "pypress",
+  "nav": [
+    {
+      "type": "page",
+      "path": "index.md",
+      "title": "pypress",
+      "order": 10,
+      "hidden": false,
+      "headings": [
+        {
+          "level": 2,
+          "text": "What you get",
+          "id": "what-you-get"
+        },
+        {
+          "level": 2,
+          "text": "Containers",
+          "id": "containers"
+        },
+        {
+          "level": 2,
+          "text": "Next steps",
+          "id": "next-steps"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "dir": "design",
+      "title": "Design",
+      "order": 20,
+      "hidden": false,
+      "pages": [
+        {
+          "type": "page",
+          "path": "design/architecture.md",
+          "title": "Architecture",
+          "order": 10,
+          "hidden": false,
+          "headings": [
+            {
+              "level": 2,
+              "text": "Modules",
+              "id": "modules"
+            },
+            {
+              "level": 2,
+              "text": "A page request",
+              "id": "a-page-request"
+            },
+            {
+              "level": 2,
+              "text": "Live reload",
+              "id": "live-reload"
+            },
+            {
+              "level": 2,
+              "text": "Security",
+              "id": "security"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "dir": "usage",
+      "title": "Usage",
+      "order": 30,
+      "hidden": false,
+      "pages": [
+        {
+          "type": "page",
+          "path": "usage/cli.md",
+          "title": "Command line",
+          "order": 10,
+          "hidden": false,
+          "headings": [
+            {
+              "level": 2,
+              "text": "Options",
+              "id": "options"
+            },
+            {
+              "level": 2,
+              "text": "Which files count",
+              "id": "which-files-count"
+            },
+            {
+              "level": 2,
+              "text": "Errors",
+              "id": "errors"
+            },
+            {
+              "level": 2,
+              "text": "Examples",
+              "id": "examples"
+            }
+          ]
+        },
+        {
+          "type": "page",
+          "path": "usage/index-file.md",
+          "title": "The index file",
+          "order": 20,
+          "hidden": false,
+          "headings": [
+            {
+              "level": 2,
+              "text": "Format",
+              "id": "format"
+            },
+            {
+              "level": 2,
+              "text": "What you can edit",
+              "id": "what-you-can-edit"
+            },
+            {
+              "level": 2,
+              "text": "How updates work",
+              "id": "how-updates-work"
+            },
+            {
+              "level": 2,
+              "text": "Defaults",
+              "id": "defaults"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

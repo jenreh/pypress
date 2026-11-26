@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="generator" content="pypress {{ version }}">
+  <title>{{ page_title }}{% if page_title != site_title %} · {{ site_title }}{% endif %}</title>
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem("pp-theme"); } catch (e) {}
+      var dark = stored ? stored === "dark"
+        : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+    })();
+  </script>
+  <link rel="icon" href="/_pypress/static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/_pypress/static/fonts/inter/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/_pypress/static/css/pypress.css?v={{ version }}">
+  <link rel="stylesheet" href="/_pypress/static/css/home.css?v={{ version }}">
+  <script defer src="/_pypress/static/vendor/markdown-it/markdown-it.min.js?v={{ version }}"></script>
+  <script defer src="/_pypress/static/vendor/markdown-it-container/markdown-it-container.min.js?v={{ version }}"></script>
+  <script defer src="/_pypress/static/vendor/highlight/highlight.min.js?v={{ version }}"></script>
+  <script defer src="/_pypress/static/vendor/highlight/dockerfile.min.js?v={{ version }}"></script>
+  <script defer src="/_pypress/static/js/slug.js?v={{ version }}"></script>
+  <script defer src="/_pypress/static/js/home.js?v={{ version }}"></script>
+  <script defer src="/_pypress/static/js/app.js?v={{ version }}"></script>
+  <script defer src="/_pypress/static/js/search.js?v={{ version }}"></script>
+</head>
+<body data-page-path="{{ page_path }}" data-page-dir="{{ page_dir }}" class="
+  {%- if layout.home %}pp-home{% endif %}
+  {%- if not layout.sidebar %} pp-no-sidebar{% endif %}
+  {%- if not layout.aside %} pp-no-aside{% endif %}">
+  <a class="pp-skip" href="#pp-content">Skip to content</a>
+
+  <header class="pp-topbar">
+    <button class="pp-icon-button pp-menu" type="button" aria-label="Open navigation" aria-controls="pp-sidebar" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    </button>
+    <a class="pp-brand" href="/">
+      <span class="pp-brand-mark" aria-hidden="true">¶</span>
+      <span class="pp-brand-name">{{ site_title }}</span>
+    </a>
+    <button class="pp-search-button" type="button" data-pp-search-open aria-keyshortcuts="Meta+K Control+K">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <span class="pp-search-label">Search</span>
+      <kbd class="pp-kbd" data-pp-shortcut>Ctrl K</kbd>
+    </button>
+    <nav class="pp-sections" aria-label="Sections">
+      <ul>
+        {% for link in top_links %}
+        <li><a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <button class="pp-icon-button pp-theme" type="button" aria-label="Switch to dark theme" data-pp-theme>
+      <svg class="pp-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      <svg class="pp-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+    </button>
+  </header>
+
+  <div class="pp-backdrop" data-pp-backdrop hidden></div>
+
+  <div class="pp-layout">
+    <aside class="pp-sidebar" id="pp-sidebar" aria-label="Pages">
+      {% if top_links %}
+      <nav class="pp-drawer-sections" aria-label="Sections">
+        <ul>
+          {% for link in top_links %}
+          <li><a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      {% endif %}
+      {% for group in sidebar %}
+      <section class="pp-group">
+        {% if group.title %}<h2 class="pp-group-title">{{ group.title }}</h2>{% endif %}
+        <ul>
+          {% for link in group.links %}
+          <li><a class="pp-side-link" href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endfor %}
+    </aside>
+
+    <main class="pp-main" id="pp-content" tabindex="-1">
+      {% if layout.home %}
+      <div class="pp-hero-area" id="pp-home"></div>
+      {% endif %}
+      <article class="pp-doc" id="pp-doc">
+        <noscript><p>pypress renders Markdown in the browser. Please enable JavaScript.</p></noscript>
+      </article>
+    </main>
+
+    <aside class="pp-toc" aria-labelledby="pp-toc-title" hidden>
+      <p class="pp-toc-title" id="pp-toc-title">On this page</p>
+      <ul class="pp-toc-list" id="pp-toc-list"></ul>
+    </aside>
+  </div>
+
+  <div class="pp-search" id="pp-search" role="dialog" aria-modal="true" aria-label="Search pages" hidden>
+    <div class="pp-search-panel">
+      <div class="pp-search-field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+        <input id="pp-search-input" type="search" placeholder="Search titles and headings" autocomplete="off" spellcheck="false"
+               role="combobox" aria-expanded="true" aria-controls="pp-search-results" aria-autocomplete="list">
+        <kbd class="pp-kbd">Esc</kbd>
+      </div>
+      <ul class="pp-search-results" id="pp-search-results" role="listbox" aria-label="Results"></ul>
+      <p class="pp-search-hint"><kbd class="pp-kbd">↑</kbd><kbd class="pp-kbd">↓</kbd> to move <kbd class="pp-kbd">↵</kbd> to open</p>
+    </div>
+  </div>
+
+  <script type="text/markdown" id="pp-source">{{ source | safe }}</script>
+  {% if layout.home %}
+  <script type="application/json" id="pp-home-data">{{ home_json | safe }}</script>
+  {% endif %}
+</body>
+</html>
