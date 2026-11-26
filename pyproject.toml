@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.14"
 license = { text = "MIT" }
 authors = [{ name = "Jens Rehpöhler" }]
-keywords = ["markdown", "documentation", "docs", "server", "vitepress", "cli"]
+keywords = ["markdown", "documentation", "docs", "server", "cli"]
 classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
@@ -28,7 +28,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "bump-my-version==1.8.3",
+    "bump-my-version==1.8.4",
     "httpx==0.29.0",
     "pre-commit==4.7.0",
     "pytest==9.2.0",
@@ -36,7 +36,7 @@ dev = [
     "pytest-cov==7.1.0",
     "pytest-httpserver==1.2.1",
     "ruff==0.17.6",
-    "ty==0.0.111",
+    "ty==0.0.112",
     "types-PyYAML==6.0.12.20261122",
 ]
 
