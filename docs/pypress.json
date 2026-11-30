@@ -2,57 +2,66 @@
   "title": "Pypress",
   "themeConfig": {
     "nav": [
-      {
-        "text": "Design",
-        "link": "/design/architecture",
-        "activeMatch": "^/design/"
-      },
-      {
-        "text": "Usage",
-        "link": "/usage/getting-started",
-        "activeMatch": "^/usage/"
-      }
+      {"text": "User", "link": "/user/guide", "activeMatch": "^/user/"},
+      {"text": "Use Cases", "link": "/use-cases/preview-docs", "activeMatch": "^/use-cases/"},
+      {"text": "Architecture", "link": "/architecture/01-goals", "activeMatch": "^/architecture/"},
+      {"text": "API", "link": "/api/cli", "activeMatch": "^/api/"},
+      {"text": "Operations", "link": "/operations/installation", "activeMatch": "^/operations/"},
+      {"text": "Release", "link": "/release/process", "activeMatch": "^/release/"}
     ],
     "sidebar": {
-      "/design/": [
-        {
-          "text": "Design",
-          "items": [
-            {
-              "text": "Architecture",
-              "link": "/design/architecture"
-            }
-          ]
-        }
+      "/": [{"text": "Home", "link": "/"}],
+      "/user/": [
+        {"text": "User", "items": [
+          {"text": "Preview your docs", "link": "/user/guide"},
+          {"text": "Write pages", "link": "/user/write-pages"},
+          {"text": "Customize the site", "link": "/user/customize-site"},
+          {"text": "Publish a static site", "link": "/user/publish-site"},
+          {"text": "Troubleshooting", "link": "/user/troubleshooting"}
+        ]}
       ],
-      "/usage/": [
-        {
-          "text": "Usage",
-          "items": [
-            {
-              "text": "Getting started",
-              "link": "/usage/getting-started"
-            },
-            {
-              "text": "Command line",
-              "link": "/usage/cli"
-            },
-            {
-              "text": "Frontmatter",
-              "link": "/usage/frontmatter"
-            },
-            {
-              "text": "Configuration",
-              "link": "/usage/config"
-            }
-          ]
-        }
+      "/use-cases/": [
+        {"text": "Use Cases", "items": [
+          {"text": "Preview docs", "link": "/use-cases/preview-docs"},
+          {"text": "Customize the site", "link": "/use-cases/customize-site"},
+          {"text": "Publish a static site", "link": "/use-cases/publish-static-site"}
+        ]}
       ],
-      "/": [
-        {
-          "text": "pypress",
-          "link": "/"
-        }
+      "/architecture/": [
+        {"text": "Architecture", "items": [
+          {"text": "Goals", "link": "/architecture/01-goals"},
+          {"text": "Context", "link": "/architecture/03-context"},
+          {"text": "Building blocks", "link": "/architecture/05-building-blocks"},
+          {"text": "Runtime", "link": "/architecture/06-runtime"},
+          {"text": "Glossary", "link": "/architecture/12-glossary"}
+        ]},
+        {"text": "Decisions", "items": [
+          {"text": "0001. Render in the browser", "link": "/architecture/09-decisions/0001-render-markdown-in-the-browser"},
+          {"text": "0002. Vendor browser assets", "link": "/architecture/09-decisions/0002-vendor-browser-assets"},
+          {"text": "0003. Flat modules", "link": "/architecture/09-decisions/0003-flat-modules"},
+          {"text": "0004. Vendored default theme", "link": "/architecture/09-decisions/0004-vendored-default-theme"},
+          {"text": "0005. Config and index apart", "link": "/architecture/09-decisions/0005-separate-config-and-index"},
+          {"text": "0006. Relative export links", "link": "/architecture/09-decisions/0006-static-export-relative-links"}
+        ]}
+      ],
+      "/api/": [
+        {"text": "API", "items": [
+          {"text": "Command line", "link": "/api/cli"},
+          {"text": "Frontmatter", "link": "/api/frontmatter"}
+        ]}
+      ],
+      "/operations/": [
+        {"text": "Operations", "items": [
+          {"text": "Installation", "link": "/operations/installation"},
+          {"text": "Configuration", "link": "/operations/configuration"},
+          {"text": "Deployment", "link": "/operations/deployment"}
+        ]}
+      ],
+      "/release/": [
+        {"text": "Release", "items": [
+          {"text": "Process", "link": "/release/process"},
+          {"text": "Changelog", "link": "/release/changelog"}
+        ]}
       ]
     }
   }

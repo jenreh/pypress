@@ -72,7 +72,8 @@ other root page and each first level folder gets a link in the top bar; deeper
 folders become groups in the sidebar.
 
 Hidden files and folders, folders whose name starts with `_`, `node_modules` and
-`public` are not read as pages. See [docs/usage/cli.md](docs/usage/cli.md).
+`public` are not read as pages. See
+[docs/api/cli.md](docs/api/cli.md).
 
 `pypress docs --build site` writes a static copy of the site to `site/`. Its
 links are relative, so it works on any web server, below any path, and when
@@ -115,7 +116,7 @@ pypress uses two files in the docs folder:
 
 An old `pypress.json` that still holds the page list is converted once at start.
 
-See [docs/usage/config.md](docs/usage/config.md) for details.
+See [docs/operations/configuration.md](docs/operations/configuration.md) for details.
 
 ## Development
 
@@ -132,9 +133,10 @@ node scripts/build_theme.mjs ../site/node_modules  # rebuild the vendored theme 
 ```
 
 The project docs in [docs/](docs/index.md) describe the
-[CLI](docs/usage/cli.md), the [frontmatter keys](docs/usage/frontmatter.md),
-the [config and index files](docs/usage/config.md) and the
-[architecture](docs/design/architecture.md). Vendored assets and their licences
+[CLI](docs/api/cli.md), the [frontmatter keys](docs/api/frontmatter.md),
+the [config and index files](docs/operations/configuration.md), the
+[architecture](docs/architecture/05-building-blocks.md) and the
+[changelog](docs/release/changelog.md). Vendored assets and their licences
 are listed in [pypress/static/vendor/VENDOR.md](pypress/static/vendor/VENDOR.md).
 
 ## Security

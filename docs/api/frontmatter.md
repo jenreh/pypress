@@ -1,6 +1,10 @@
 ---
+sources:
+  - pypress/markdown.py
+  - pypress/theme.py
+  - pypress/index.py
+  - pypress/templates/layout.html.j2
 title: Frontmatter
-order: 15
 outline: [2, 3]
 ---
 
@@ -16,26 +20,25 @@ order: 10
 outline: deep
 next:
   text: Configuration
-  link: /usage/config
+  link: /operations/configuration
 ---
 ```
 
 Every page of these docs has a frontmatter block. Open the `.md` files to see
 working examples.
 
-::: tip
-Keys that pypress does not know, such as `description` or `head`, are ignored.
-They do no harm, so pages written for other tools keep working. If the YAML
-cannot be parsed, pypress logs a warning and renders the page without
-frontmatter.
-:::
+> [!TIP]
+> Keys that pypress does not know, such as `description` or `head`, are ignored.
+> They do no harm, so pages written for other tools keep working. If the YAML
+> cannot be parsed, pypress logs a warning and renders the page without
+> frontmatter.
 
 ## Overview
 
 | Key | Type | Default | Effect |
 | --- | --- | --- | --- |
 | [`title`](#title) | text | first `# Heading` | Page title in the sidebar, search and browser tab. |
-| [`order`](#order) | number | next free step | Position of a new page in its list. |
+| [`order`](#order) | whole number | numbered by file name | Position of the page in its list. |
 | [`titleTemplate`](#titletemplate) | text or `false` | `true` | Text after the title in the browser tab. |
 | [`layout`](#layout) | `doc`, `page` or `home` | `doc` | Page layout. |
 | [`sidebar`](#sidebar) | `false` | shown | Hide the sidebar. |
@@ -49,10 +52,11 @@ frontmatter.
 
 ## Index keys
 
-These keys go into the [page index](./config.md#the-page-index). pypress reads
-them again whenever the file changes. A `sidebar` in
-[`pypress.json`](./config.md#navigation) replaces the generated sidebar, and
-then its texts and order win.
+These keys go into the
+[page index](../operations/configuration.md#the-page-index). pypress reads them
+again whenever the file changes. A `sidebar` in
+[`pypress.json`](../operations/configuration.md#navigation) replaces the
+generated sidebar, and then its texts and order win.
 
 ### title
 
@@ -66,15 +70,16 @@ title: Getting started
 
 ### order
 
-A whole number. Lower numbers come first in the sidebar and the nav bar. New
-pages without `order` go to the end of their list in steps of 10.
+A whole number. Lower numbers come first in the sidebar and the nav bar. Pages
+without `order` are numbered 10, 20, 30 and so on, with `index.md` first and then
+by file name.
 
 ```yaml
 order: 15
 ```
 
-Use a number between two steps, such as `15`, to put a page between two
-others.
+Use a number between two steps, such as `15`, to put a page between the first
+and the second page without `order`.
 
 ## Browser tab
 
@@ -143,7 +148,7 @@ pages before and after this one in the sidebar.
 prev: Back to the start      # new text, same link
 next:
   text: Architecture         # new text and new link
-  link: /design/architecture
+  link: /architecture/05-building-blocks
 ```
 
 - A text keeps the link and changes the text.
@@ -163,7 +168,7 @@ in `pypress.json` sets `footer`.
 
 Adds a CSS class to the outer `Layout` element of the page. Use it to style
 one page from an extra CSS file (see
-[site config](./config.md#the-site-config)).
+[site config](../operations/configuration.md#the-site-config)).
 
 ```yaml
 pageClass: wide-tables
@@ -207,7 +212,7 @@ hero:
     dark: /logo-dark.svg
     alt: Logo
   actions:
-    - { theme: brand, text: Get started, link: /usage/getting-started }
+    - { theme: brand, text: Get started, link: /user/guide }
     - { theme: alt, text: GitHub, link: https://github.com/ }
 ```
 
@@ -234,7 +239,7 @@ features:
     details:
       - Page titles
       - Headings
-    link: /usage/getting-started
+    link: /user/guide
     linkText: Learn more
 ```
 

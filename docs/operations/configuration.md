@@ -1,14 +1,18 @@
 ---
+sources:
+  - pypress/config_file.py
+  - pypress/index_file.py
+  - pypress/index.py
+  - pypress/theme.py
+  - pypress/nav.py
 title: Configuration
-order: 20
-next:
-  text: Architecture
-  link: /design/architecture
 ---
 
 # Configuration
 
-pypress uses two files in your docs folder:
+pypress has no environment variables of its own. Server settings are
+[command line options](../api/cli.md#options). Site settings use two files in
+your docs folder:
 
 | File | Owner | Content |
 | --- | --- | --- |
@@ -64,7 +68,7 @@ top. The look of the theme goes into `themeConfig`:
 | `appearance` | `true` (default), `false` (light only), `"dark"`, `"force-dark"` or `"force-auto"`. |
 | `markdown` | `lineNumbers` (default `true`) and `tableWrapper` (`{"before": …, "after": …}` HTML around tables). |
 | `styles` | CSS files, relative to the docs folder, loaded after the default theme. |
-| `base` | Path the static site lives below, such as `"/my-repo/"`. Only `404.html` of [`--build`](cli.md#static-site) uses it; all other links are relative. Default `"/"`. |
+| `base` | Path the static site lives below, such as `"/my-repo/"`. Only `404.html` of [`--build`](./deployment.md#paths-and-the-404-page) uses it; all other links are relative. Default `"/"`. |
 
 ### themeConfig keys
 
@@ -146,8 +150,8 @@ most specific path prefix of the page:
 
 ### Changes
 
-pypress reads `pypress.json` at start and again when you save it. Open pages
-reload. A file that is not valid JSON is logged as a warning and the defaults
+pypress reads `pypress.json` at start and again when you save it, unless live
+reload is off. Open pages reload. A file that is not valid JSON is logged as a warning and the defaults
 are used until you fix it.
 
 ## The page index
@@ -162,7 +166,7 @@ headings. The nav bar, the sidebar and search use it.
 - The file is written only when its content changed. The write is atomic.
 - A broken or deleted index is rebuilt.
 
-Set page titles and order in the [frontmatter](./frontmatter.md#index-keys) of
+Set page titles and order in the [frontmatter](../api/frontmatter.md#index-keys) of
 the page, not in the index.
 
 ### Defaults

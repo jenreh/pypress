@@ -19,12 +19,12 @@ dependencies = [
     "rich>=15.0.0",
     "pydantic>=2.14.3",
     "starlette>=1.10.0",
-    "uvicorn>=0.54.0",
+    "uvicorn>=0.55.0",
     "jinja2>=3.1.6",
     "watchfiles>=1.3.0",
     "pyyaml>=6.0.4",
     "sse-starlette>=3.7.1",
-    "pypress-toolkit>=1.0.1",
+    "pypress-toolkit>=1.0.2",
 ]
 
 [dependency-groups]
@@ -37,7 +37,7 @@ dev = [
     "pytest-cov==7.1.0",
     "pytest-httpserver==1.2.1",
     "ruff==0.17.6",
-    "ty==0.0.112",
+    "ty==0.0.114",
     "types-PyYAML==6.0.12.20261122",
 ]
 

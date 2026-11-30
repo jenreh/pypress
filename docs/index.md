@@ -1,4 +1,9 @@
 ---
+type: home
+profiles: []
+sources:
+  - pypress/cli.py
+  - pyproject.toml
 layout: home
 title: pypress
 titleTemplate: Docs without a build step
@@ -7,8 +12,8 @@ hero:
   text: Docs without a build step
   tagline: Serve a folder of Markdown files as a documentation site.
   actions:
-    - { theme: brand, text: Get started, link: /usage/getting-started }
-    - { theme: alt, text: Command line, link: /usage/cli }
+    - { theme: brand, text: Get started, link: /user/guide }
+    - { theme: alt, text: Command line, link: /api/cli }
 features:
   - icon: "lucide:file-text"
     title: No build step
@@ -18,7 +23,7 @@ features:
     details: Nav bar, sidebar, outline, search, light and dark mode.
   - icon: "lucide:zap"
     title: Live reload
-    details: Save a file and the open page updates within a second.
+    details: Save a file and the open page updates.
   - icon: "lucide:puzzle"
     title: Rich Markdown
     details: Frontmatter, containers, GitHub alerts and the home, doc and page layouts.
@@ -30,13 +35,18 @@ features:
     details: All scripts, styles and fonts ship inside the package.
 ---
 
-## Quick start
+## About
+<!-- section: about -->
 
-```bash
-uv tool install pypress
-pypress docs
-```
+pypress is a command line tool that serves a folder of Markdown files as a
+documentation site. It is for people who write documentation in Markdown and
+want to read it as a site, locally or as static files.
 
-The command scans `docs/`, writes the page index to `docs/.pypress/`, starts
-a local server and opens the home page in your browser. Read
-[Getting started](./usage/getting-started.md) for more.
+## Where to look
+
+- [User guide](./user/guide.md): preview, write, customize and publish docs.
+- [Use cases](./use-cases/preview-docs.md): what pypress is used for.
+- [Architecture](./architecture/01-goals.md): how pypress is built and why.
+- [API](./api/cli.md): command line options and frontmatter keys.
+- [Operations](./operations/installation.md): install, configure and host.
+- [Release](./release/changelog.md): changes per version and the release process.
