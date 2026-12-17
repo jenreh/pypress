@@ -48,7 +48,7 @@ repos:
         exclude: '^\.(claude|agents?)/'
         args: ["--fix"]
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: d598b95ef3cba3cf3a31c40620c3481ae978e4eb  # frozen: v0.0.104
+    rev: 22c2950f1fa39cfbf1d44b790dbf624c9ca032c8  # frozen: v1.3.0
     hooks:
       - id: ty
         stages: [pre-commit]
