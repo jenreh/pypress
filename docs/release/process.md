@@ -5,6 +5,9 @@ sources:
   - .github/workflows/05_publish_to_pypi.yml
   - .github/workflows/01_ci.yml
   - pyproject.toml
+  - cliff.toml
+  - scripts/check_commit_msg.py
+  - .pre-commit-config.yaml
 title: Release process
 ---
 
@@ -26,9 +29,13 @@ Versions have the form `major.minor.patch`, and each release has a Git tag
    task release:build -- patch
    ```
 
-   It bumps the version in `pyproject.toml` and the README badge, runs `uv sync`,
+   It writes the release notes from the Conventional Commits since the last tag
+   (`git-cliff`, configured in `cliff.toml`) and stops before any change when
+   there are none.
+
+   It then bumps the version in `pyproject.toml` and the README badge, runs `uv sync`,
    commits `chore: release v<version>`, pushes and creates a GitHub release with
-   generated notes. The release creates the tag.
+   these notes. The release creates the tag.
 4. The published release starts the workflow
    `05_publish_to_pypi.yml`. It builds the package and publishes it to PyPI with
    trusted publishing in the `pypi` environment.
@@ -45,6 +52,17 @@ to `main`.
 
 TODO: confirm which branch releases are made from. The default branch of the
 remote is `feature/pypress-v1`, while CI watches pushes to `main`.
+
+## Commit messages
+<!-- section: commit-messages -->
+
+Every commit follows [Conventional Commits](https://www.conventionalcommits.org):
+`<type>(<scope>)!: <summary>`, for example `fix(cli): show the version`. The types
+are `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`,
+`style` and `test`. A breaking change has a `!` or a `BREAKING CHANGE: <text>` footer.
+
+`scripts/check_commit_msg.py` checks this in the `commit-msg` hook, which `task init`
+installs, and again in CI for pull requests and pushes to `main`.
 
 ## Release checklist
 <!-- section: checklist -->
