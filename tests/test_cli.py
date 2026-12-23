@@ -1,5 +1,6 @@
 import json
 import socket
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -8,7 +9,7 @@ import typer
 import uvicorn
 from typer.testing import CliRunner
 
-from pypress import __version__, cli
+from pypress import cli
 from pypress.cli import app, find_free_port
 from pypress.config_file import CONFIG_FILE
 from pypress.index_file import INDEX_FILE
@@ -16,10 +17,12 @@ from pypress.index_file import INDEX_FILE
 runner = CliRunner()
 
 
-def test_version() -> None:
+def test_version_is_the_released_one() -> None:
+    pyproject = Path(__file__).parents[1] / "pyproject.toml"
+    released = tomllib.loads(pyproject.read_text(encoding="utf-8"))["project"]
     result = runner.invoke(app, ["--version"])
     assert result.exit_code == 0
-    assert result.output.strip() == f"pypress {__version__}"
+    assert result.output.strip() == f"pypress {released['version']}"
 
 
 def test_index_only_writes_index(docs: Path) -> None:

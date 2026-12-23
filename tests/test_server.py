@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
-from pypress import render, server
+from pypress import __version__, render, server
 from pypress.config_file import CONFIG_FILE, load_or_create
 from pypress.index_file import INDEX_FILE, sync
 from pypress.server import (
@@ -423,7 +423,7 @@ def test_asset_urls_carry_the_fingerprint(client: TestClient) -> None:
     html = client.get("/installation").text
     version = server.asset_version(render.STATIC_DIR)
     assert f"/_pypress/static/js/app.js?v={version}" in html
-    assert "?v=1.0.0" not in html
+    assert f"?v={__version__}" not in html
 
 
 def test_mermaid_script_is_offered_and_served(client: TestClient) -> None:

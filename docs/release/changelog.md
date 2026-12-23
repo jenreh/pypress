@@ -7,6 +7,12 @@ title: Changelog
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-23
+
+### Fixed
+
+- `pypress --version` shows the installed release instead of always `1.0.0`.
+
 ## [1.0.3] - 2026-12-23
 
 ### Fixed

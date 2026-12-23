@@ -37,9 +37,8 @@ Versions have the form `major.minor.patch`, and each release has a Git tag
 `task release:publish` builds and uploads the package from your computer instead.
 The workflow already publishes every GitHub release.
 
-> [!WARNING]
-> The version bump does not change `__version__` in `pypress/__init__.py`, so
-> `pypress --version` keeps its old value.
+`pypress --version` reads the version of the installed package, so it follows
+`pyproject.toml` after `uv sync`.
 
 The CI workflow `01_ci.yml` runs on pull requests, on manual start and on pushes
 to `main`.

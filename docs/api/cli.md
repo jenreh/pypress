@@ -31,9 +31,7 @@ defaults to the current folder. Which files count is described in
 
 `--index-only` and `--build` cannot be used together.
 
-> [!WARNING]
-> `--version` reports the version in `pypress/__init__.py`, which is `1.0.0`.
-> The release process does not update it, so it differs from the package version.
+`--version` reports the version of the installed package.
 
 ## Exit codes
 
