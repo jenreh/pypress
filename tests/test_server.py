@@ -443,7 +443,7 @@ def test_served_pages_keep_root_urls_and_live_reload(client: TestClient) -> None
     assert 'data-pp-index="/_pypress/index.json"' in html
     assert "data-pp-prefix" not in html
     assert 'href="/installation"' in html
-    assert ".html\"" not in _shell(html)
+    assert '.html"' not in _shell(html)
 
 
 def test_served_site_ignores_base(docs: Path) -> None:
