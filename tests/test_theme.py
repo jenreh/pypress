@@ -10,6 +10,7 @@ from pypress.theme import (
     merge_config,
     normalize,
     page_view,
+    prune_links,
     resolve_sidebar,
 )
 
@@ -306,3 +307,85 @@ def test_layout_from_frontmatter_and_not_found() -> None:
     assert view.kind == "not-found"
     assert not view.has_sidebar
     assert view.html_title == "404 | runic"
+
+
+def _exists(link: str) -> bool:
+    return "gone" not in link
+
+
+def test_prune_links_drops_dead_links_and_empty_groups() -> None:
+    config = {
+        "title": "Docs",
+        "themeConfig": {
+            "logo": "/gone.svg",
+            "nav": [
+                {"text": "Old", "link": "/gone"},
+                {"text": "App", "link": "/gone-app/", "target": "_self"},
+                {"text": "Menu", "items": [{"text": "Old", "link": "/gone"}]},
+                {"text": "Note"},
+            ],
+            "sidebar": {
+                "/gone/": [{"text": "Old", "link": "/gone/a"}],
+                "/guide/": {
+                    "base": "/guide/",
+                    "items": [
+                        {"text": "A", "link": "a"},
+                        {"text": "Old", "link": "gone"},
+                        {
+                            "text": "Group",
+                            "link": "gone",
+                            "items": [{"text": "B", "link": "b"}],
+                        },
+                    ],
+                },
+            },
+        },
+    }
+    assert prune_links(config, _exists) == {
+        "title": "Docs",
+        "themeConfig": {
+            "logo": "/gone.svg",
+            "nav": [
+                {"text": "App", "link": "/gone-app/", "target": "_self"},
+                {"text": "Note"},
+            ],
+            "sidebar": {
+                "/guide/": {
+                    "base": "/guide/",
+                    "items": [
+                        {"text": "A", "link": "a"},
+                        {"text": "Group", "items": [{"text": "B", "link": "b"}]},
+                    ],
+                },
+            },
+        },
+    }
+
+
+def test_prune_links_resolves_base_before_checking() -> None:
+    seen: list[str] = []
+
+    def exists(link: str) -> bool:
+        seen.append(link)
+        return True
+
+    config = {
+        "themeConfig": {"sidebar": {"/g/": {"base": "/g/", "items": [{"link": "a"}]}}}
+    }
+    assert prune_links(config, exists) == config
+    assert seen == ["/g/a"]
+
+
+@pytest.mark.parametrize(
+    "config",
+    [
+        {},
+        {"themeConfig": None},
+        {"themeConfig": {"nav": "x", "sidebar": 3}},
+        {"themeConfig": {"nav": [1], "sidebar": {"/": None}}},
+        {"themeConfig": {"nav": [], "sidebar": {"/": []}}},
+        {"themeConfig": {"sidebar": [{"text": "Empty", "items": []}]}},
+    ],
+)
+def test_prune_links_leaves_other_shapes_alone(config: dict[str, Any]) -> None:
+    assert prune_links(config, _exists) == config

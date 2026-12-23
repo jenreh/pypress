@@ -80,7 +80,8 @@ class _Site:
     assets: str = __version__
 
     def config(self) -> dict[str, Any]:
-        return theme.merge_config(nav.site_config(self.index), self.settings)
+        settings = config_file.without_dead_links(self.root, self.index, self.settings)
+        return theme.merge_config(nav.site_config(self.index), settings)
 
     def title(self) -> str:
         return str(self.config().get("title") or self.index.title)

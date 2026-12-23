@@ -8,7 +8,7 @@ and the frontmatter switches ``layout``, ``sidebar``, ``aside``, ``outline``,
 """
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 from urllib.parse import unquote
@@ -25,6 +25,7 @@ __all__ = [
     "merge_config",
     "normalize",
     "page_view",
+    "prune_links",
     "resolve_sidebar",
 ]
 
@@ -158,6 +159,31 @@ def merge_config(generated: Mapping[str, Any], loaded: Mapping[str, Any]) -> dic
     return merged
 
 
+def prune_links(
+    config: Mapping[str, Any], exists: Callable[[str], bool]
+) -> dict[str, Any]:
+    """``config`` without nav and sidebar links for which ``exists`` is false.
+
+    Groups and sidebars left empty go too. Items with a ``target`` stay: they
+    may point outside the docs.
+    """
+    pruned = dict(config)
+    theme = dict(_mapping(config.get("themeConfig")))
+    if isinstance(nav := theme.get("nav"), list):
+        theme["nav"] = _live_items(nav, "", exists)
+    sidebar = theme.get("sidebar")
+    if isinstance(sidebar, list):
+        theme["sidebar"] = _live_items(sidebar, "", exists)
+    elif isinstance(sidebar, Mapping):
+        live = {key: _live_sidebar(entry, exists) for key, entry in sidebar.items()}
+        theme["sidebar"] = {
+            key: entry for key, entry in live.items() if entry or not sidebar[key]
+        }
+    if theme:
+        pruned["themeConfig"] = theme
+    return pruned
+
+
 def normalize(path: str) -> str:
     """Normalize a link: drop hash/query, ``index`` and ``.md``/``.html``."""
     try:
@@ -234,6 +260,40 @@ def page_view(
         else (),
         labels=_labels(theme),
     )
+
+
+# ── dead links ─────────────────────────────────────────────────────────────
+
+
+def _live_sidebar(entry: Any, exists: Callable[[str], bool]) -> Any:
+    if isinstance(entry, list):
+        return _live_items(entry, "", exists)
+    return _live_item(entry, "", exists)
+
+
+def _live_items(
+    items: list[Any], base: str, exists: Callable[[str], bool]
+) -> list[Any]:
+    live = ((item, _live_item(item, base, exists)) for item in items)
+    return [kept for item, kept in live if kept is not None or item is None]
+
+
+def _live_item(item: Any, base: str, exists: Callable[[str], bool]) -> Any:
+    """``item`` without dead links; None when nothing is left to click."""
+    if not isinstance(item, Mapping):
+        return item
+    base = _text(item.get("base")) or base
+    live = dict(item)
+    link = _join(base, _text(item.get("link")))
+    if link and not item.get("target") and not exists(link):
+        del live["link"]
+    if children := _list(item.get("items")):
+        live["items"] = _live_items(children, base, exists)
+        if not live["items"]:
+            del live["items"]
+    if live != item and not live.get("link") and not live.get("items"):
+        return None
+    return live
 
 
 # ── sidebar ────────────────────────────────────────────────────────────────

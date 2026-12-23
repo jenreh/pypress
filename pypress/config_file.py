@@ -5,12 +5,22 @@ import logging
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote, urlsplit
 
+from pypress import scanner
 from pypress.index_file import write_atomic
 from pypress.models import SiteIndex
-from pypress.nav import default_config
+from pypress.nav import default_config, find_page, redirect_target
+from pypress.theme import normalize, prune_links
 
-__all__ = ["CONFIG_FILE", "load", "load_or_create", "migrate_legacy"]
+__all__ = [
+    "CONFIG_FILE",
+    "link_exists",
+    "load",
+    "load_or_create",
+    "migrate_legacy",
+    "without_dead_links",
+]
 
 log = logging.getLogger(__name__)
 
@@ -43,14 +53,58 @@ def load(root: Path) -> dict[str, Any]:
 
 
 def load_or_create(root: Path, index: SiteIndex) -> dict[str, Any]:
-    """The site config; a missing file is created from ``index`` first."""
+    """The site config; a missing file is created from ``index`` first.
+
+    Links to pages that are gone are removed from an existing file.
+    """
     path = root / CONFIG_FILE
     if path.exists():
-        return load(root)
+        config = load(root)
+        dead: list[str] = []
+        live = without_dead_links(root, index, config, dead)
+        if dead:
+            _write(path, live)
+            log.info("Removed dead links from %s: %s", path, ", ".join(dead))
+        return live
     config = default_config(index)
     _write(path, config)
     log.info("Created %s", path)
     return config
+
+
+def without_dead_links(
+    root: Path,
+    index: SiteIndex,
+    config: Mapping[str, Any],
+    dead: list[str] | None = None,
+) -> dict[str, Any]:
+    """``config`` without nav and sidebar links to missing pages and files.
+
+    The removed links are appended to ``dead``.
+    """
+    if not index.all_pages():  # wrong or unreadable folder: keep the user's links
+        return dict(config)
+
+    def exists(link: str) -> bool:
+        found = link_exists(root, index, link)
+        if not found and dead is not None:
+            dead.append(link)
+        return found
+
+    return prune_links(config, exists)
+
+
+def link_exists(root: Path, index: SiteIndex, link: str) -> bool:
+    """False for a root link (``/x``) that has neither a page nor a docs file."""
+    if not link.startswith("/") or link.startswith("//"):
+        return True
+    path = unquote(urlsplit(link).path)
+    if path == "/" or scanner.docs_file(root, path.lstrip("/")):
+        return True
+    return any(
+        find_page(index, url) or redirect_target(index, url)
+        for url in (path, normalize(path))
+    )
 
 
 def migrate_legacy(data: Mapping[str, Any]) -> dict[str, Any]:

@@ -8,7 +8,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from pypress import render, server
-from pypress.config_file import CONFIG_FILE
+from pypress.config_file import CONFIG_FILE, load_or_create
 from pypress.index_file import INDEX_FILE, sync
 from pypress.server import (
     Broadcaster,
@@ -251,6 +251,25 @@ async def test_site_refresh_broadcasts_nav_change(docs: Path) -> None:
     }
     assert any(page.path == "new.md" for page in site.index.all_pages())
     await events.aclose()
+
+
+async def test_deleted_page_leaves_the_navigation_until_restored(docs: Path) -> None:
+    index = sync(docs)
+    site = _Site(root=docs, index=index, settings=load_or_create(docs, index))
+    before = site.config()
+    stored = (docs / CONFIG_FILE).read_text()
+    page = docs / "installation.md"
+    text = page.read_text()
+    assert "/installation" in json.dumps(before)
+
+    page.unlink()
+    await site.refresh(["installation.md"])
+    assert "/installation" not in json.dumps(site.config())
+    assert (docs / CONFIG_FILE).read_text() == stored
+
+    page.write_text(text)
+    await site.refresh(["installation.md"])
+    assert site.config() == before
 
 
 HOME_PAGE = """---

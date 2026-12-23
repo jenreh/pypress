@@ -7,6 +7,14 @@ title: Changelog
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-23
+
+### Fixed
+
+- Links to deleted pages no longer stay in the nav bar and sidebar. pypress hides
+  them at once and removes them from `pypress.json` at the next start. Items with
+  a `target` are kept.
+
 ## [1.0.2] - 2026-11-26
 
 ### Added

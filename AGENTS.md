@@ -136,7 +136,7 @@ pypress/
 ├── theme.py           # pure: site config -> view data of one page
 ├── scanner.py         # I/O: walk docs dir with ignore rules, safe_path(), docs_file()
 ├── index_file.py      # I/O: load/save .pypress/index.json atomically, cached sync()
-├── config_file.py     # I/O: load the user's pypress.json, convert old format
+├── config_file.py     # I/O: load the user's pypress.json, convert old format, drop dead links
 ├── watcher.py         # I/O: watchfiles.awatch, filter + debounce
 ├── icons.py           # I/O: vendored Lucide icon data -> inline SVG
 ├── render.py          # layout shell of one page as HTML, served or exported links
@@ -152,7 +152,8 @@ Key rules:
 - Dependency direction is one way: `cli → server|build → index_file → index → markdown → models`
   (`server` and `build` share `render`; `nav` and `theme` sit beside `index`).
 - `pypress.json` is the user's config (VitePress shape: site keys + `themeConfig`); pypress
-  creates it once when missing (title + generated nav/sidebar), then never writes it. `.pypress/index.json` is the generated page index (cache, by mtime+size).
+  creates it once when missing (title + generated nav/sidebar), then only removes
+  nav/sidebar links to missing pages at start (hidden, not written, while serving). `.pypress/index.json` is the generated page index (cache, by mtime+size).
 - No Protocols, base classes, registries or config objects unless two real users exist.
 - The slug rule lives twice (`markdown.py`, `static/js/slug.js`); `tests/fixtures/slugs.json`
   keeps them identical.

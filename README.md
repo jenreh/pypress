@@ -85,7 +85,8 @@ pypress uses two files in the docs folder:
 
 - `pypress.json` is your site config, shaped like a VitePress config. When it
   is missing, pypress creates it with the site title and the nav and sidebar
-  built from your folders. After that pypress never changes it:
+  built from your folders. After that pypress only removes links to pages
+  that no longer exist:
 
   ```json
   {

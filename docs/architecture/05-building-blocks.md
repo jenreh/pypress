@@ -30,7 +30,7 @@ All paths are in `pypress/`.
 | `theme.py` | pure | Turn the site config into the view data of one page. | none |
 | `scanner.py` | I/O | Find Markdown and other docs files; guard paths against traversal. | none |
 | `index_file.py` | I/O | Load and save `.pypress/index.json`; `sync()` runs the whole update. | `scanner`, `index`, `markdown`, `models` |
-| `config_file.py` | I/O | Load or create `pypress.json`; convert the old format. | `index_file`, `nav`, `models` |
+| `config_file.py` | I/O | Load or create `pypress.json`; convert the old format; remove dead links. | `index_file`, `nav`, `theme`, `scanner`, `models` |
 | `watcher.py` | I/O | Watch the folder and report changed files. | `scanner`, `config_file` |
 | `icons.py` | I/O | Read the vendored Lucide icons and build inline SVG. | none |
 | `render.py` | I/O | Render the layout shell of one page, with served or exported links. | `nav`, `scanner`, `theme`, `icons`, `models` |

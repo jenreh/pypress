@@ -21,7 +21,8 @@ your docs folder:
 
 When a docs folder has no `pypress.json`, pypress creates one at start. It
 holds the site title and the nav bar and sidebar built from your folders. After
-that the file is yours: edit it by hand. pypress never changes it again.
+that the file is yours: edit it by hand. pypress changes it only to remove
+[links to missing pages](#links-to-missing-pages).
 
 pypress writes `.pypress/index.json` on every scan. It is a cache, so add
 `.pypress/` to your `.gitignore`.
@@ -147,6 +148,18 @@ most specific path prefix of the page:
 - `collapsed` makes a group foldable. `false` starts it open, `true` closed.
 - `base` is put in front of the links of a group.
 - The previous and next links at the bottom of a page follow the sidebar order.
+
+### Links to missing pages
+
+When a page is deleted while pypress runs, its links leave the nav bar and the
+sidebar at once. The file stays as it is, so the links come back if the page does,
+for example after a branch switch.
+
+At the next start, also with `--build` and `--index-only`, pypress removes such
+links from `pypress.json`, together with groups that end up empty, and logs them.
+This covers every `nav` and `sidebar` link that starts with `/` and has no page or
+file in the docs folder. To keep a link to something else on the same host, give
+the item a `target`, such as `"target": "_self"`.
 
 ### Changes
 
