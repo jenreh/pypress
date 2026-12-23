@@ -38,6 +38,7 @@ jobs:
         # needs no build. `actions` checks the workflows in .github/workflows.
         language:
           - actions
+          - javascript-typescript
           - python
     steps:
       - name: Checkout repository
