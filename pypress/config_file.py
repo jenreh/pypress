@@ -3,6 +3,7 @@
 import json
 import logging
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
@@ -67,7 +68,7 @@ def load_or_create(root: Path, index: SiteIndex) -> dict[str, Any]:
             _write(path, live)
             log.info("Removed dead links from %s: %s", path, ", ".join(dead))
         return live
-    config = default_config(index)
+    config = default_config(index, year=datetime.now(UTC).year)
     _write(path, config)
     log.info("Created %s", path)
     return config

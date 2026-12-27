@@ -1,5 +1,6 @@
 import json
 import logging
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -91,7 +92,7 @@ def _index() -> SiteIndex:
 
 def test_load_or_create_writes_default_when_missing(tmp_path: Path) -> None:
     config = load_or_create(tmp_path, _index())
-    assert config == default_config(_index())
+    assert config == default_config(_index(), year=datetime.now(UTC).year)
     assert json.loads((tmp_path / CONFIG_FILE).read_text(encoding="utf-8")) == config
     assert (tmp_path / CONFIG_FILE).read_text(encoding="utf-8").endswith("}\n")
 
@@ -112,6 +113,10 @@ def test_load_or_create_removes_links_to_deleted_pages(
     assert config["themeConfig"] == {
         "nav": [],
         "sidebar": {"/": [{"text": "Home", "link": "/"}]},
+        "footer": {
+            "message": "Home",
+            "copyright": f"Copyright © {datetime.now(UTC).year}",
+        },
     }
     assert json.loads((tmp_path / CONFIG_FILE).read_text()) == config
     assert "/guide/start" in caplog.text

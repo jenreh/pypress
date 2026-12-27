@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Collection, Mapping
+from html import escape
 from pathlib import PurePosixPath
 from typing import Any
 
@@ -77,12 +78,20 @@ def site_config(index: SiteIndex) -> dict[str, Any]:
     }
 
 
-def default_config(index: SiteIndex) -> dict[str, Any]:
-    """Starter ``pypress.json``: site title and the generated nav and sidebar."""
+def default_config(index: SiteIndex, *, year: int) -> dict[str, Any]:
+    """Starter ``pypress.json``: title, generated nav and sidebar, and a footer."""
     generated = site_config(index)["themeConfig"]
     return {
         "title": index.title,
-        "themeConfig": {"nav": generated["nav"], "sidebar": generated["sidebar"]},
+        "themeConfig": {
+            "nav": generated["nav"],
+            "sidebar": generated["sidebar"],
+            # The theme inserts footer texts as HTML.
+            "footer": {
+                "message": escape(index.title, quote=False),
+                "copyright": f"Copyright © {year}",
+            },
+        },
     }
 
 

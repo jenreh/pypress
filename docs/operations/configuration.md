@@ -20,12 +20,17 @@ your docs folder:
 | `.pypress/index.json` | pypress | Page index: titles, order and headings of all pages. |
 
 When a docs folder has no `pypress.json`, pypress creates one at start. It
-holds the site title and the nav bar and sidebar built from your folders. After
+holds the site title, the nav bar and sidebar built from your folders, and a
+footer. After
 that the file is yours: edit it by hand. pypress changes it only to remove
 [links to missing pages](#links-to-missing-pages).
 
 pypress writes `.pypress/index.json` on every scan. It is a cache, so add
 `.pypress/` to your `.gitignore`.
+
+The two files come together like this each time pypress builds a page:
+
+![Markdown files fill the page index, the index gives a generated config, pypress.json overrides it, and the result is the view of one page](../diagrams/config-and-index.svg)
 
 ## The site config
 
@@ -83,7 +88,7 @@ top. The look of the theme goes into `themeConfig`:
 | `nav` | Links in the nav bar. `items` makes a dropdown. See [Navigation](#navigation). |
 | `sidebar` | Sidebar links. A list, or an object keyed by path prefix. See [Navigation](#navigation). |
 | `socialLinks` | Icons on the right of the nav bar. `icon` is a name such as `github`, `discord`, `x` or `{"svg": "…"}`. |
-| `footer` | `message` and `copyright` lines at the bottom. HTML is allowed. |
+| `footer` | `message` and `copyright` lines at the bottom of pages without a sidebar, such as the home page. HTML is allowed. A new `pypress.json` has the site title and the year. |
 | `outline` | Heading levels in "On this page": `2`, `[2, 3]`, `"deep"` or `{"level": …, "label": …}`. |
 | `docFooter` | Labels of the previous and next links: `{"prev": "Back", "next": "Next"}`. `false` hides one. |
 

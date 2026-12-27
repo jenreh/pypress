@@ -165,9 +165,13 @@ def test_overview_markdown_lists_pages(index: SiteIndex) -> None:
 
 def test_default_config_has_title_and_generated_navigation(index: SiteIndex) -> None:
     generated = site_config(index)["themeConfig"]
-    assert default_config(index) == {
+    assert default_config(index, year=2031) == {
         "title": "Home",
-        "themeConfig": {"nav": generated["nav"], "sidebar": generated["sidebar"]},
+        "themeConfig": {
+            "nav": generated["nav"],
+            "sidebar": generated["sidebar"],
+            "footer": {"message": "Home", "copyright": "Copyright © 2031"},
+        },
     }
 
 
@@ -219,3 +223,14 @@ def test_export_href(link: str, prefix: str, expected: str) -> None:
 )
 def test_site_base(value: object, expected: str | None) -> None:
     assert site_base({} if value is None else {"base": value}) == expected
+
+
+def test_default_config_footer_names_the_site_and_the_year() -> None:
+    index = SiteIndex(title="Tips & <Tricks>")
+
+    footer = default_config(index, year=2031)["themeConfig"]["footer"]
+
+    assert footer == {
+        "message": "Tips &amp; &lt;Tricks&gt;",
+        "copyright": "Copyright © 2031",
+    }

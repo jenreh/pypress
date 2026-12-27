@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" role="img">
+<title>How the page index and pypress.json become the view of one page</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b675f"/></marker></defs>
+<rect x="0.75" y="0.75" width="758.5" height="438.5" rx="12" fill="#faf9f6" stroke="#c9c4b9" stroke-width="1.5"/>
+<rect x="24" y="30" width="200" height="72" rx="8" fill="#f2f0eb" stroke="#c9c4b9" stroke-width="1.5"/>
+<text x="124.0" y="62.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1c1b19" text-anchor="middle" font-weight="600" xml:space="preserve">Markdown files</text>
+<text x="124.0" y="81.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b675f" text-anchor="middle" xml:space="preserve">you write them</text>
+<rect x="280" y="30" width="200" height="72" rx="8" fill="#ffffff" stroke="#c9c4b9" stroke-width="1.5"/>
+<text x="380.0" y="62.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#1c1b19" text-anchor="middle" font-weight="600" xml:space="preserve">.pypress/index.json</text>
+<text x="380.0" y="81.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b675f" text-anchor="middle" xml:space="preserve">titles, order, headings</text>
+<rect x="536" y="30" width="200" height="72" rx="8" fill="#ffffff" stroke="#c9c4b9" stroke-width="1.5"/>
+<text x="636.0" y="62.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1c1b19" text-anchor="middle" font-weight="600" xml:space="preserve">Generated config</text>
+<text x="636.0" y="81.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b675f" text-anchor="middle" xml:space="preserve">nav bar and sidebar</text>
+<path d="M224 66 L280 66" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M480 66 L536 66" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="252" y="122" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b675f" text-anchor="middle" xml:space="preserve">sync: parses changed files only</text>
+<text x="508" y="122" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#6b675f" text-anchor="middle" xml:space="preserve">nav.site_config()</text>
+<rect x="280" y="170" width="200" height="72" rx="8" fill="#f2f0eb" stroke="#c9c4b9" stroke-width="1.5"/>
+<text x="380.0" y="202.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#1c1b19" text-anchor="middle" font-weight="600" xml:space="preserve">pypress.json</text>
+<text x="380.0" y="221.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b675f" text-anchor="middle" xml:space="preserve">yours to edit</text>
+<rect x="536" y="170" width="200" height="72" rx="8" fill="#e6f0fb" stroke="#004a99" stroke-width="1.5"/>
+<text x="636.0" y="202.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#004a99" text-anchor="middle" font-weight="600" xml:space="preserve">Site config</text>
+<text x="636.0" y="221.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b675f" text-anchor="middle" xml:space="preserve">your keys win</text>
+<path d="M636 102 L636 170" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M480 206 L536 206" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="508" y="262" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#6b675f" text-anchor="middle" xml:space="preserve">theme.merge_config()</text>
+<path d="M380 102 L380 170" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<text x="368" y="152" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b675f" text-anchor="end" xml:space="preserve">created once if missing</text>
+<rect x="536" y="310" width="200" height="72" rx="8" fill="#e6f0fb" stroke="#004a99" stroke-width="1.5"/>
+<text x="636.0" y="334.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#004a99" text-anchor="middle" font-weight="600" xml:space="preserve">Page view</text>
+<text x="636.0" y="353.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b675f" text-anchor="middle" xml:space="preserve">active links, outline,</text>
+<text x="636.0" y="370.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b675f" text-anchor="middle" xml:space="preserve">previous and next</text>
+<path d="M636 242 L636 310" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="624" y="294" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" fill="#6b675f" text-anchor="end" xml:space="preserve">theme.page_view()</text>
+<rect x="280" y="310" width="200" height="72" rx="8" fill="#ffffff" stroke="#c9c4b9" stroke-width="1.5"/>
+<text x="380.0" y="342.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#1c1b19" text-anchor="middle" font-weight="600" xml:space="preserve">Layout shell</text>
+<text x="380.0" y="361.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b675f" text-anchor="middle" xml:space="preserve">HTML of one page</text>
+<path d="M536 346 L480 346" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="24" y="416" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#6b675f" text-anchor="start" xml:space="preserve">pypress removes links to missing pages from pypress.json only at start.</text>
+</svg>
