@@ -1,5 +1,6 @@
 import json
 import socket
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -8,7 +9,7 @@ import typer
 import uvicorn
 from typer.testing import CliRunner
 
-from pypress import __version__, cli
+from pypress import cli
 from pypress.cli import app, find_free_port
 from pypress.config_file import CONFIG_FILE
 from pypress.index_file import INDEX_FILE
@@ -16,10 +17,12 @@ from pypress.index_file import INDEX_FILE
 runner = CliRunner()
 
 
-def test_version() -> None:
+def test_version_is_the_released_one() -> None:
+    pyproject = Path(__file__).parents[1] / "pyproject.toml"
+    released = tomllib.loads(pyproject.read_text(encoding="utf-8"))["project"]
     result = runner.invoke(app, ["--version"])
     assert result.exit_code == 0
-    assert result.output.strip() == f"pypress {__version__}"
+    assert result.output.strip() == f"pypress {released['version']}"
 
 
 def test_index_only_writes_index(docs: Path) -> None:
@@ -29,7 +32,7 @@ def test_index_only_writes_index(docs: Path) -> None:
     assert data["title"] == "Fixture Docs"
     config = json.loads((docs / CONFIG_FILE).read_text(encoding="utf-8"))
     assert config["title"] == "Fixture Docs"
-    assert set(config["themeConfig"]) == {"nav", "sidebar"}
+    assert set(config["themeConfig"]) == {"nav", "sidebar", "footer"}
 
 
 def test_index_only_is_stable(docs: Path) -> None:
@@ -56,6 +59,19 @@ def test_build_writes_site_without_serving(
     assert result.exit_code == 0, result.output
     assert (out / "guide" / "quickstart.html").is_file()
     assert (docs / CONFIG_FILE).is_file()
+
+
+def test_build_with_llms_txt(docs: Path, tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    result = runner.invoke(app, [str(docs), "--build", str(out), "--llms-txt"])
+    assert result.exit_code == 0, result.output
+    assert (out / "llms.txt").is_file()
+
+
+def test_llms_txt_without_build_fails(docs: Path) -> None:
+    result = runner.invoke(app, [str(docs), "--llms-txt", "--index-only"])
+    assert result.exit_code != 0
+    assert "--build" in result.output
 
 
 def test_build_with_index_only_fails(docs: Path, tmp_path: Path) -> None:

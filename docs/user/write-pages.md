@@ -28,6 +28,10 @@ also looks in `public/logo.png`.
 
 `index.md` is the home page. Without it, the home page lists all pages.
 
+This is how files turn into page URLs and menu entries:
+
+![Each Markdown file becomes a page URL, root pages and folders go to the nav bar, and files in a folder go to its sidebar](../diagrams/folder-to-site.svg)
+
 ## Titles and frontmatter
 
 The page title is the frontmatter `title`, else the first `# Heading`, else the

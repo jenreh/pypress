@@ -110,6 +110,13 @@ def main(
             "--build", metavar="OUT", help="Write a static site to OUT and exit."
         ),
     ] = None,
+    llms_txt: Annotated[
+        bool,
+        typer.Option(
+            "--llms-txt",
+            help="With --build, also write llms.txt and Markdown copies of the pages.",
+        ),
+    ] = False,
     log_level: Annotated[
         str, typer.Option(help="debug, info, warning or error.")
     ] = "info",
@@ -126,6 +133,8 @@ def main(
         raise typer.BadParameter(f"choose one of {', '.join(_LOG_LEVELS)}")
     if index_only and build_dir is not None:
         raise typer.BadParameter("use either --index-only or --build")
+    if llms_txt and build_dir is None:
+        raise typer.BadParameter("--llms-txt needs --build")
     _configure_logging(log_level)
     root = docs_dir.resolve()
     _check_docs(root)
@@ -137,7 +146,7 @@ def main(
         log.info("Indexed %d pages into %s", len(site.all_pages()), root / INDEX_FILE)
         return
     if build_dir is not None:
-        _build(root, build_dir, site, settings)
+        _build(root, build_dir, site, settings, llms_txt=llms_txt)
         return
     free_port = find_free_port(host, port)
     if free_port != port:
@@ -152,9 +161,16 @@ def main(
     )
 
 
-def _build(root: Path, out: Path, site: SiteIndex, settings: dict[str, Any]) -> None:
+def _build(
+    root: Path,
+    out: Path,
+    site: SiteIndex,
+    settings: dict[str, Any],
+    *,
+    llms_txt: bool,
+) -> None:
     try:
-        build.build_site(root, out, site, settings)
+        build.build_site(root, out, site, settings, llms_txt=llms_txt)
     except build.BuildError as error:
         log.error("Cannot build: %s", error)
         raise typer.Exit(code=2) from error

@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from starlette.testclient import TestClient
 
-from pypress import render, server
-from pypress.config_file import CONFIG_FILE
+from pypress import __version__, render, server
+from pypress.config_file import CONFIG_FILE, load_or_create
 from pypress.index_file import INDEX_FILE, sync
 from pypress.server import (
     Broadcaster,
@@ -47,7 +47,9 @@ def test_home_page_embeds_raw_markdown(client: TestClient) -> None:
 def test_frontmatter_does_not_leak_into_shell(client: TestClient) -> None:
     shell = _shell(client.get("/").text)
     assert "description:" not in shell
-    assert "A tiny site used by the pypress tests" not in shell
+    body = shell.partition("<body")[2]
+    assert body
+    assert "A tiny site used by the pypress tests" not in body
 
 
 def test_page_has_nav_and_sidebar(client: TestClient) -> None:
@@ -253,6 +255,25 @@ async def test_site_refresh_broadcasts_nav_change(docs: Path) -> None:
     await events.aclose()
 
 
+async def test_deleted_page_leaves_the_navigation_until_restored(docs: Path) -> None:
+    index = sync(docs)
+    site = _Site(root=docs, index=index, settings=load_or_create(docs, index))
+    before = site.config()
+    stored = (docs / CONFIG_FILE).read_text()
+    page = docs / "installation.md"
+    text = page.read_text()
+    assert "/installation" in json.dumps(before)
+
+    page.unlink()
+    await site.refresh(["installation.md"])
+    assert "/installation" not in json.dumps(site.config())
+    assert (docs / CONFIG_FILE).read_text() == stored
+
+    page.write_text(text)
+    await site.refresh(["installation.md"])
+    assert site.config() == before
+
+
 HOME_PAGE = """---
 layout: home
 hero:
@@ -404,7 +425,7 @@ def test_asset_urls_carry_the_fingerprint(client: TestClient) -> None:
     html = client.get("/installation").text
     version = server.asset_version(render.STATIC_DIR)
     assert f"/_pypress/static/js/app.js?v={version}" in html
-    assert "?v=1.0.0" not in html
+    assert f"?v={__version__}" not in html
 
 
 def test_mermaid_script_is_offered_and_served(client: TestClient) -> None:
@@ -424,7 +445,7 @@ def test_served_pages_keep_root_urls_and_live_reload(client: TestClient) -> None
     assert 'data-pp-index="/_pypress/index.json"' in html
     assert "data-pp-prefix" not in html
     assert 'href="/installation"' in html
-    assert ".html\"" not in _shell(html)
+    assert '.html"' not in _shell(html)
 
 
 def test_served_site_ignores_base(docs: Path) -> None:

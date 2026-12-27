@@ -26,8 +26,9 @@ configured.
 - `pypress.json` is the user's [site config](../12-glossary.md#site-config).
 - `.pypress/index.json` is the generated [page index](../12-glossary.md#page-index).
 - When `pypress.json` is missing, pypress creates it with the title, nav bar and
-  sidebar, so there is a file to edit. It does not overwrite an existing file,
-  except to convert the old format once.
+  sidebar, so there is a file to edit. It changes an existing file only to
+  convert the old format once and, at start, to remove nav and sidebar links to
+  missing pages.
 
 ## Consequences
 <!-- section: consequences -->

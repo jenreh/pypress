@@ -1,6 +1,6 @@
 [project]
 name = "pypress-toolkit"
-version = "1.0.2"
+version = "1.0.4"
 description = "Serve a folder of Markdown files as a documentation site, no build step."
 readme = "README.md"
 requires-python = ">=3.14"
@@ -30,6 +30,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "bump-my-version==1.8.7",
+    "git-cliff==2.14.2",
     "httpx==0.29.0",
     "pre-commit==4.7.0",
     "pytest==9.2.0",
@@ -61,7 +62,7 @@ include = [
 
 [tool.bumpversion]
 commit = false
-current_version = "1.0.2"
+current_version = "1.0.4"
 tag = false
 allow-dirty = false
 

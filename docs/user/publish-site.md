@@ -27,8 +27,29 @@ from disk. This is the use case
 2. Open `site/index.html` in a browser to check the result.
 3. Host the folder. See [Deployment](../operations/deployment.md).
 
+For search engines, set `sitemap.hostname` to the public URL of the site. The
+build then adds canonical URLs and writes `sitemap.xml`. See
+[Search engines and link previews](../operations/configuration.md#search-engines-and-link-previews).
+
 pypress empties the output folder before each build. It only does this when the
 folder came from an earlier build.
+
+## llms.txt
+<!-- section: llms-txt -->
+
+Add `--llms-txt` to give language models a plain text overview of your docs, in
+the [llms.txt](https://llmstxt.org/) format:
+
+```bash
+pypress docs --build site --llms-txt
+```
+
+The build then writes `site/llms.txt` and copies every page as Markdown next to
+its HTML file. `llms.txt` holds the site title, the `description` from
+`pypress.json`, and one list of links per folder. A page's `description` from its
+frontmatter follows its link. The links are full URLs when `sitemap.hostname` is
+set, else relative. An `llms.txt` in your docs folder or in `public/` replaces the
+generated one.
 
 ## Result
 <!-- section: result -->
