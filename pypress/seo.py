@@ -1,4 +1,4 @@
-"""Pure: search engine and social preview data (head tags, sitemap).
+"""Pure: search engine, social preview and LLM data (head tags, sitemap, llms.txt).
 
 ``sitemap.hostname`` of the site config is the public root URL of the site, with
 its path (``https://example.com/docs/``). ``head`` entries have the VitePress
@@ -15,8 +15,10 @@ from xml.sax.saxutils import escape as xml_escape
 
 __all__ = [
     "SITEMAP",
+    "LlmsLink",
     "canonical_url",
     "head_tags",
+    "llms_txt",
     "robots_txt",
     "site_url",
     "sitemap_xml",
@@ -30,6 +32,16 @@ _ATTRIBUTE = re.compile(r"[A-Za-z_:][-\w:.]*")
 _END_TAG = re.compile(r"</")
 _IMAGE_KEYS = ("og:image", "twitter:image")
 _PUBLIC = "public/"
+_BRACKETS = re.compile(r"([\[\]])")
+
+
+@dataclass(frozen=True)
+class LlmsLink:
+    """One page in ``llms.txt``."""
+
+    title: str
+    url: str
+    note: str = ""
 
 
 @dataclass(frozen=True)
@@ -126,6 +138,32 @@ def sitemap_xml(urls: Iterable[str]) -> str:
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         f"{entries}</urlset>\n"
     )
+
+
+def llms_txt(
+    title: str,
+    summary: str | None,
+    sections: Iterable[tuple[str, Iterable[LlmsLink]]],
+) -> str:
+    """``llms.txt`` as described on llmstxt.org; sections without links are left out."""
+    blocks = [f"# {_line(title)}"]
+    if summary:
+        blocks.append(f"> {_line(summary)}")
+    for heading, links in sections:
+        if items := "\n".join(map(_llms_item, links)):
+            blocks.append(f"## {_line(heading)}")
+            blocks.append(items)
+    return "\n\n".join(blocks) + "\n"
+
+
+def _llms_item(link: LlmsLink) -> str:
+    title = _BRACKETS.sub(r"\\\1", _line(link.title))
+    note = f": {_line(link.note)}" if link.note else ""
+    return f"- [{title}]({link.url}){note}"
+
+
+def _line(text: str) -> str:
+    return " ".join(text.split())
 
 
 def _generated(

@@ -3,6 +3,9 @@
 Every page is the layout shell the server sends, without live reload. Links
 are relative (``../guide/x.html``), so the site works from any folder and from
 disk; only ``404.html`` uses the ``base``, as hosts serve it at any depth.
+
+On request the build also writes ``llms.txt`` and a Markdown copy of every page
+it links to.
 """
 
 import json
@@ -16,7 +19,7 @@ import jinja2
 
 from pypress import config_file, nav, render, scanner, seo, theme
 from pypress.markdown import split_frontmatter
-from pypress.models import Page, SiteIndex
+from pypress.models import Page, Section, SiteIndex
 
 __all__ = ["MARKER", "BuildError", "build_site"]
 
@@ -27,6 +30,8 @@ _NO_JEKYLL = ".nojekyll"
 _SITE_DIR = "_pypress"
 _HOME = "/"
 _ROBOTS = "robots.txt"
+_LLMS = "llms.txt"
+_ROOT_PAGES = "Pages"
 
 
 class BuildError(Exception):
@@ -47,6 +52,7 @@ class _Writer:
         self._assets = render.asset_version(render.STATIC_DIR)
         self.title = str(self._config.get("title") or index.title)
         self.site_url = seo.site_url(self._config)
+        self.description = str(self._config.get("description") or "")
 
     def links(self, prefix: str) -> render.Links:
         return render.Links(prefix=prefix, pages=self._pages)
@@ -77,7 +83,12 @@ class _Writer:
 
 
 def build_site(
-    root: Path, out: Path, index: SiteIndex, settings: Mapping[str, Any]
+    root: Path,
+    out: Path,
+    index: SiteIndex,
+    settings: Mapping[str, Any],
+    *,
+    llms_txt: bool = False,
 ) -> int:
     """Write the site of ``root`` into ``out``; returns the number of pages."""
     root, out = root.resolve(), out.resolve()
@@ -85,6 +96,7 @@ def build_site(
     writer = _Writer(root, index, settings)
     count = 0
     urls: list[str] = []
+    notes: dict[str, str] = {}
     for page in index.all_pages():
         path = scanner.safe_path(root, page.path)
         source = scanner.read(path) if path is not None else None
@@ -94,6 +106,9 @@ def build_site(
         prefix = "../" * page.path.count("/")
         html = writer.html(page, prefix, source=source, title=page.title, meta=meta)
         _write(out / (page.path.removesuffix(".md") + ".html"), html)
+        if llms_txt:
+            _write(out / page.path, source)
+            notes[page.path] = str(meta.get("description") or "")
         urls.append(page.url)
         count += 1
     if nav.find_page(index, _HOME) is None:
@@ -108,6 +123,8 @@ def build_site(
     _write_search_index(out, index, writer.links(""))
     _write_sitemap(out, writer.site_url, urls)
     _write(out / _ROBOTS, seo.robots_txt(writer.site_url))
+    if llms_txt:
+        _write_llms_txt(out, writer, index, notes)
     shutil.copytree(render.STATIC_DIR, out / _SITE_DIR / "static", dirs_exist_ok=True)
     _copy_docs_files(root, out)
     _write(out / _NO_JEKYLL, "")
@@ -157,6 +174,35 @@ def _write_sitemap(out: Path, site_url: str | None, urls: list[str]) -> None:
         return
     found = (seo.canonical_url(site_url, url, html=True) for url in urls)
     _write(out / seo.SITEMAP, seo.sitemap_xml(found))
+
+
+def _write_llms_txt(
+    out: Path, writer: _Writer, index: SiteIndex, notes: Mapping[str, str]
+) -> None:
+    """``llms.txt`` linking the Markdown copies of the pages listed in ``notes``.
+
+    Links are public URLs when the config names one, else relative to the file.
+    """
+
+    def links(pages: list[Page]) -> list[seo.LlmsLink]:
+        return [
+            seo.LlmsLink(
+                page.title,
+                seo.canonical_url(writer.site_url or "", page.path, html=False),
+                notes[page.path],
+            )
+            for page in pages
+            if page.path in notes
+        ]
+
+    root_pages = [entry for entry in index.nav if isinstance(entry, Page)]
+    sections = [(_ROOT_PAGES, links(root_pages))]
+    sections.extend(
+        (entry.title, links(entry.pages))
+        for entry in index.nav
+        if isinstance(entry, Section)
+    )
+    _write(out / _LLMS, seo.llms_txt(writer.title, writer.description, sections))
 
 
 def _copy_docs_files(root: Path, out: Path) -> None:

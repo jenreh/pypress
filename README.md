@@ -68,6 +68,7 @@ pypress docs
 | `--build OUT` | | Write the site as static files to `OUT` and exit. |
 | `--log-level` | `info` | `debug`, `info`, `warning` or `error`. |
 | `--version` | | Print the version. |
+| `--llms-txt` | off | With `--build`, also write `llms.txt` and Markdown copies of the pages. |
 
 `index.md` is the home page. Without it, the home page lists all pages. Each
 other root page and each first level folder gets a link in the top bar; deeper

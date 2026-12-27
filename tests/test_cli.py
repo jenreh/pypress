@@ -61,6 +61,19 @@ def test_build_writes_site_without_serving(
     assert (docs / CONFIG_FILE).is_file()
 
 
+def test_build_with_llms_txt(docs: Path, tmp_path: Path) -> None:
+    out = tmp_path / "site"
+    result = runner.invoke(app, [str(docs), "--build", str(out), "--llms-txt"])
+    assert result.exit_code == 0, result.output
+    assert (out / "llms.txt").is_file()
+
+
+def test_llms_txt_without_build_fails(docs: Path) -> None:
+    result = runner.invoke(app, [str(docs), "--llms-txt", "--index-only"])
+    assert result.exit_code != 0
+    assert "--build" in result.output
+
+
 def test_build_with_index_only_fails(docs: Path, tmp_path: Path) -> None:
     out = tmp_path / "site"
     result = runner.invoke(app, [str(docs), "--build", str(out), "--index-only"])

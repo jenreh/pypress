@@ -11,10 +11,10 @@ from pypress.config_file import CONFIG_FILE
 _URL_ATTR = re.compile(r'(?:href|src|data-[a-z-]+)="(/[^"]*)"')
 
 
-def _build(docs: Path, out: Path) -> int:
+def _build(docs: Path, out: Path, *, llms_txt: bool = False) -> int:
     index = index_file.sync(docs)
     settings = config_file.load_or_create(docs, index)
-    return build_site(docs, out, index, settings)
+    return build_site(docs, out, index, settings, llms_txt=llms_txt)
 
 
 def _set_config(docs: Path, **keys: object) -> None:
@@ -292,3 +292,38 @@ def test_own_robots_txt_wins(docs: Path, out: Path, folder: str) -> None:
     (docs / folder / "robots.txt").write_text("mine", encoding="utf-8")
     _build(docs, out)
     assert _robots(out) == "mine"
+
+
+def test_llms_txt_is_off_by_default(docs: Path, out: Path) -> None:
+    _build(docs, out)
+    assert not (out / "llms.txt").exists()
+    assert not (out / "installation.md").exists()
+
+
+def test_llms_txt_links_markdown_copies(docs: Path, out: Path) -> None:
+    (docs / "guide" / "a b.md").write_text(
+        "---\ndescription: Spaced out\n---\n# Spaced\n", encoding="utf-8"
+    )
+    _set_config(docs, description="All about it")
+    _build(docs, out, llms_txt=True)
+    text = (out / "llms.txt").read_text(encoding="utf-8")
+    assert text.startswith("# Fixture Docs\n\n> All about it\n\n## Pages\n\n")
+    assert "(installation.md)" in text
+    assert "- [Spaced](guide/a%20b.md): Spaced out\n" in text
+    for relative in ("installation.md", "guide/a b.md", "guide/advanced/x.md"):
+        source = (docs / relative).read_text(encoding="utf-8")
+        assert (out / relative).read_text(encoding="utf-8") == source
+
+
+def test_llms_txt_uses_public_urls_with_hostname(docs: Path, out: Path) -> None:
+    _set_config(docs, sitemap={"hostname": "https://example.com/docs"})
+    _build(docs, out, llms_txt=True)
+    text = (out / "llms.txt").read_text(encoding="utf-8")
+    assert "(https://example.com/docs/guide/quickstart.md)" in text
+
+
+def test_own_llms_txt_wins(docs: Path, out: Path) -> None:
+    (docs / "public").mkdir(exist_ok=True)
+    (docs / "public" / "llms.txt").write_text("# Mine\n", encoding="utf-8")
+    _build(docs, out, llms_txt=True)
+    assert (out / "llms.txt").read_text(encoding="utf-8") == "# Mine\n"

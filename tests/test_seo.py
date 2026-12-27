@@ -159,3 +159,20 @@ def test_sitemap_xml() -> None:
 def test_robots_txt() -> None:
     assert seo.robots_txt(None) == "User-agent: *\nAllow: /\n"
     assert seo.robots_txt(ROOT).endswith(f"\n\nSitemap: {ROOT}sitemap.xml\n")
+
+
+def test_llms_txt_lists_links_per_section() -> None:
+    sections = [
+        ("Pages", [seo.LlmsLink("Home", "index.md")]),
+        ("Guide", [seo.LlmsLink("A [b]", "guide/a.md", "What it\n  does")]),
+        ("Empty", []),
+    ]
+    assert seo.llms_txt("Site", "About\nit", sections) == (
+        "# Site\n\n> About it\n\n"
+        "## Pages\n\n- [Home](index.md)\n\n"
+        "## Guide\n\n- [A \\[b\\]](guide/a.md): What it does\n"
+    )
+
+
+def test_llms_txt_without_summary() -> None:
+    assert seo.llms_txt("Site", None, []) == "# Site\n"
