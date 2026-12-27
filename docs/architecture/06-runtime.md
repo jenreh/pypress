@@ -19,22 +19,7 @@ title: Runtime
 `pypress docs` indexes the folder, makes sure a site config exists and starts the
 server. The server runs the same two steps again when it starts up.
 
-```mermaid
-sequenceDiagram
-  actor Author
-  participant CLI as cli
-  participant Index as index_file
-  participant Config as config_file
-  participant Server as server
-  Author->>CLI: pypress docs
-  CLI->>Index: sync(root)
-  Index-->>CLI: page index
-  CLI->>Config: load_or_create(root, index)
-  CLI->>CLI: find a free port
-  CLI->>Server: start uvicorn
-  Server->>Server: sync, load config, start watcher
-  Server-->>Author: browser opens the home page
-```
+![cli syncs the index, loads the config, finds a port and starts the server](../diagrams/seq-start.svg)
 
 `sync()` parses only the pages whose modification time or size changed, and the
 root `index.md`.
@@ -46,18 +31,9 @@ The server looks up the URL in the index. `/ogm/concepts` maps to
 `ogm/concepts.md`. It sends the [layout shell](./12-glossary.md#layout-shell) with
 the raw Markdown inside, and the browser renders it.
 
-```mermaid
-sequenceDiagram
-  participant Browser
-  participant Server as server
-  participant Render as render
-  Browser->>Server: GET /ogm/concepts
-  Server->>Server: find page in the index, read the file
-  Server->>Render: render_page(config, page, source)
-  Render-->>Server: HTML with nav, sidebar and raw Markdown
-  Server-->>Browser: HTML
-  Browser->>Browser: markdown-it renders, outline is built
-```
+![Python finds the page and writes the layout shell, then the browser renders the Markdown](../diagrams/rendering.svg)
+
+![The server finds the page, render writes the HTML and the browser renders the Markdown](../diagrams/seq-page-request.svg)
 
 The Markdown goes into a `<script type="text/markdown">` tag. `highlight.js`
 colours the code. `mermaid.min.js` loads only on pages that have a diagram. For
@@ -74,21 +50,7 @@ the browser's `-1` and `-2` suffixes.
 A URL that is no page can be a redirect or a file in the docs folder. A `.md` or
 `.html` URL and a missing or extra trailing slash redirect to the page.
 
-```mermaid
-sequenceDiagram
-  participant Browser
-  participant Server as server
-  participant Scanner as scanner
-  Browser->>Server: GET /images/logo.png
-  Server->>Scanner: docs_file(root, path)
-  alt visible file inside the docs folder, or in public/
-    Scanner-->>Server: path
-    Server-->>Browser: file
-  else hidden, outside the folder or missing
-    Scanner-->>Server: none
-    Server-->>Browser: 404 page
-  end
-```
+![The server asks scanner for the file and answers with the file or a 404 page](../diagrams/seq-file-access.svg)
 
 Every path is resolved and must stay inside the docs folder, so encoded `..`
 segments and symlinks that lead outside return 404. Hidden files, files in
@@ -101,19 +63,7 @@ Every other non-Markdown file in the folder is served, including `pypress.json`.
 `watcher.py` uses `watchfiles` with a 200 ms debounce. It reports changes of
 `pypress.json`, Markdown, CSS and image files.
 
-```mermaid
-sequenceDiagram
-  actor Author
-  participant Watcher as watcher
-  participant Server as server
-  participant Browser
-  Browser->>Server: GET /_pypress/events
-  Author->>Watcher: saves a file
-  Watcher->>Server: changed paths
-  Server->>Server: reload config or sync index
-  Server-->>Browser: reload event
-  Browser->>Browser: render in place or reload
-```
+![The watcher reports changed files, the server sends a reload event to the browser](../diagrams/seq-live-reload.svg)
 
 The event is sent over Server-Sent Events:
 
@@ -122,6 +72,8 @@ The event is sent over Server-Sent Events:
 ```
 
 The open page reacts as follows:
+
+![Decision flow: menu or config changes reload the page, the open page renders again, images and CSS reload, other pages do nothing](../diagrams/live-reload.svg)
 
 | Change | Reaction |
 | --- | --- |
@@ -138,22 +90,7 @@ When the server restarts, the page reconnects and reloads.
 `--build` writes the same layout shell for every page into a file, without live
 reload.
 
-```mermaid
-sequenceDiagram
-  actor Publisher
-  participant CLI as cli
-  participant Build as build
-  participant Render as render
-  participant Out as Output folder
-  Publisher->>CLI: pypress docs --build site
-  CLI->>Build: build_site(root, out, index, config)
-  Build->>Out: check and empty the folder
-  loop every page
-    Build->>Render: render_page with relative links
-    Build->>Out: write HTML
-  end
-  Build->>Out: 404 page, search index, assets, docs files
-```
+![cli calls build, which renders every page and writes the output folder](../diagrams/seq-build.svg)
 
 `render.Links` rewrites root links: `nav.export_href()` turns `/guide/setup` into
 `../guide/setup.html` relative to the page, and `app.js` does the same for links

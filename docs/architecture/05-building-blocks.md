@@ -16,6 +16,11 @@ pypress is a small set of flat Python modules. Each module has one job. Pure
 modules hold the logic and do no I/O. Modules at the edge read files, serve HTTP
 or watch the disk. See [ADR 0003](./09-decisions/0003-flat-modules.md).
 
+![Four layers: cli, then server and build, then the I/O modules, then the pure logic modules](../diagrams/modules.svg)
+
+Imports point down, or along an arrow inside a layer. The arrows show the main
+paths. The table below lists what each module uses.
+
 ## Key modules
 <!-- section: modules -->
 

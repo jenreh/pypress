@@ -19,6 +19,8 @@ local web server and opens the site in your browser. The `.md` files are never
 converted to HTML on disk: the browser renders them with a bundled
 `markdown-it`.
 
+![Your docs folder goes into pypress, which serves a live preview or builds a static site](https://github.com/jenreh/pypress/blob/main/docs/diagrams/overview.svg?raw=true)
+
 - A clean default theme: nav bar, sidebar, "On this page" outline, previous/next links and footer.
 - Live reload: save a file and the open page updates.
 - Search over titles and headings with <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>.
@@ -66,9 +68,9 @@ pypress docs
 | `--watch` / `--no-watch` | watch | Live reload on file changes. |
 | `--index-only` | off | Write the page index (and a missing `pypress.json`) and exit. |
 | `--build OUT` | | Write the site as static files to `OUT` and exit. |
+| `--llms-txt` | off | With `--build`, also write `llms.txt` and Markdown copies of the pages. |
 | `--log-level` | `info` | `debug`, `info`, `warning` or `error`. |
 | `--version` | | Print the version. |
-| `--llms-txt` | off | With `--build`, also write `llms.txt` and Markdown copies of the pages. |
 
 `index.md` is the home page. Without it, the home page lists all pages. Each
 other root page and each first level folder gets a link in the top bar; deeper
