@@ -24,7 +24,6 @@ dependencies = [
     "watchfiles>=1.3.0",
     "pyyaml>=6.0.5",
     "sse-starlette>=4.0.4",
-    "pypress-toolkit>=1.1.0",
 ]
 
 [dependency-groups]
