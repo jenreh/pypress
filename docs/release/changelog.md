@@ -7,14 +7,23 @@ title: Changelog
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
 ### Added
 
+- `--llms-txt` with `--build` writes `llms.txt` and a Markdown copy of every
+  page.
+- A new `pypress.json` has a footer with the site title and the copyright year.
 - `sitemap.hostname` in `pypress.json` adds canonical URLs and `og:url` to every
   page, and `--build` writes `sitemap.xml`.
 - Open Graph and Twitter tags on every page, and a meta description from
   `description` in `pypress.json` or the frontmatter.
 - `--build` writes a `robots.txt` that names the sitemap.
 - The VitePress `head` key, in `pypress.json` and in the frontmatter.
+
+### Fixed
+
+- The line below the site title spans the whole sidebar column.
 
 ## [1.0.4] - 2026-12-23
 
