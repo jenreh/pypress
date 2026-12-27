@@ -14,7 +14,7 @@ from typing import Any
 
 import jinja2
 
-from pypress import config_file, nav, render, scanner, theme
+from pypress import config_file, nav, render, scanner, seo, theme
 from pypress.markdown import split_frontmatter
 from pypress.models import Page, SiteIndex
 
@@ -26,6 +26,7 @@ MARKER = ".pypress-build"
 _NO_JEKYLL = ".nojekyll"
 _SITE_DIR = "_pypress"
 _HOME = "/"
+_ROBOTS = "robots.txt"
 
 
 class BuildError(Exception):
@@ -45,6 +46,7 @@ class _Writer:
         self._env: jinja2.Environment = render.environment()
         self._assets = render.asset_version(render.STATIC_DIR)
         self.title = str(self._config.get("title") or index.title)
+        self.site_url = seo.site_url(self._config)
 
     def links(self, prefix: str) -> render.Links:
         return render.Links(prefix=prefix, pages=self._pages)
@@ -82,6 +84,7 @@ def build_site(
     _prepare(root, out)
     writer = _Writer(root, index, settings)
     count = 0
+    urls: list[str] = []
     for page in index.all_pages():
         path = scanner.safe_path(root, page.path)
         source = scanner.read(path) if path is not None else None
@@ -91,16 +94,20 @@ def build_site(
         prefix = "../" * page.path.count("/")
         html = writer.html(page, prefix, source=source, title=page.title, meta=meta)
         _write(out / (page.path.removesuffix(".md") + ".html"), html)
+        urls.append(page.url)
         count += 1
     if nav.find_page(index, _HOME) is None:
         overview = nav.overview_markdown(index, writer.title)
         html = writer.html(None, "", source=overview, title=writer.title)
         _write(out / "index.html", html)
+        urls.insert(0, _HOME)
     not_found = writer.html(
         None, _base(settings), source="", title="404", kind="not-found"
     )
     _write(out / "404.html", not_found)
     _write_search_index(out, index, writer.links(""))
+    _write_sitemap(out, writer.site_url, urls)
+    _write(out / _ROBOTS, seo.robots_txt(writer.site_url))
     shutil.copytree(render.STATIC_DIR, out / _SITE_DIR / "static", dirs_exist_ok=True)
     _copy_docs_files(root, out)
     _write(out / _NO_JEKYLL, "")
@@ -142,6 +149,14 @@ def _write_search_index(out: Path, index: SiteIndex, links: render.Links) -> Non
         page["url"] = links.href(page["url"])
     data = json.dumps(payload, ensure_ascii=False)
     _write(out / render.INDEX_SCRIPT, f"window.pypressIndex = {data};\n")
+
+
+def _write_sitemap(out: Path, site_url: str | None, urls: list[str]) -> None:
+    """``sitemap.xml``, only when the config names the public URL of the site."""
+    if site_url is None:
+        return
+    found = (seo.canonical_url(site_url, url, html=True) for url in urls)
+    _write(out / seo.SITEMAP, seo.sitemap_xml(found))
 
 
 def _copy_docs_files(root: Path, out: Path) -> None:

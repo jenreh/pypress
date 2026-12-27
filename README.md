@@ -23,6 +23,8 @@ converted to HTML on disk: the browser renders them with a bundled
 - Live reload: save a file and the open page updates.
 - Search over titles and headings with <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>.
 - Light and dark mode.
+- Search engines and link previews: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph
+  tags and your own `head` tags.
 - Markdown extras: frontmatter, `::: tip | info | warning | danger | details`
   containers, GitHub alerts (`> [!NOTE]`), code line numbers and `{1,3-4}` line
   highlights, Mermaid diagrams (```` ```mermaid ````), and the layouts `home`,

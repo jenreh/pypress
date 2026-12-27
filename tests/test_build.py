@@ -205,3 +205,90 @@ def test_symlink_outside_docs_is_skipped(docs: Path, out: Path, tmp_path: Path) 
 
 def test_module_exports() -> None:
     assert set(build.__all__) == {"MARKER", "BuildError", "build_site"}
+
+
+def _sitemap(out: Path) -> str:
+    return (out / "sitemap.xml").read_text(encoding="utf-8")
+
+
+def test_hostname_adds_sitemap_and_canonical_urls(docs: Path, out: Path) -> None:
+    _set_config(docs, sitemap={"hostname": "https://example.com/docs"})
+    _build(docs, out)
+    xml = _sitemap(out)
+    assert xml.count("<loc>") == 5
+    assert "<loc>https://example.com/docs/</loc>" in xml
+    assert "<loc>https://example.com/docs/guide/</loc>" in xml
+    assert "<loc>https://example.com/docs/guide/quickstart.html</loc>" in xml
+    html = (out / "guide/quickstart.html").read_text(encoding="utf-8")
+    url = "https://example.com/docs/guide/quickstart.html"
+    assert f'<link rel="canonical" href="{url}">' in html
+    assert f'<meta property="og:url" content="{url}">' in html
+    assert "canonical" not in (out / "404.html").read_text(encoding="utf-8")
+
+
+def test_sitemap_lists_the_generated_home_page(docs: Path, out: Path) -> None:
+    (docs / "index.md").unlink()
+    _set_config(docs, sitemap={"hostname": "https://example.com/"})
+    _build(docs, out)
+    assert "<loc>https://example.com/</loc>" in _sitemap(out)
+
+
+def test_no_sitemap_without_hostname(docs: Path, out: Path) -> None:
+    _build(docs, out)
+    assert not (out / "sitemap.xml").exists()
+    html = (out / "installation.html").read_text(encoding="utf-8")
+    assert "canonical" not in html
+    assert 'property="og:title"' in html
+
+
+def test_own_sitemap_wins(docs: Path, out: Path) -> None:
+    (docs / "public" / "sitemap.xml").write_text("<mine/>", encoding="utf-8")
+    _set_config(docs, sitemap={"hostname": "https://example.com/"})
+    _build(docs, out)
+    assert _sitemap(out) == "<mine/>"
+
+
+def test_head_links_are_relative(docs: Path, out: Path) -> None:
+    _set_config(docs, head=[["link", {"rel": "icon", "href": "/favicon.svg"}]])
+    _build(docs, out)
+    html = (out / "guide/quickstart.html").read_text(encoding="utf-8")
+    assert '<link rel="icon" href="../favicon.svg">' in html
+
+
+def test_invalid_hostname_is_reported(
+    docs: Path, out: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    _set_config(docs, sitemap={"hostname": "example.com"})
+    _build(docs, out)
+    assert not (out / "sitemap.xml").exists()
+    assert "sitemap.hostname" in caplog.text
+
+
+def test_own_favicon_follows_the_default(docs: Path, out: Path) -> None:
+    _set_config(docs, head=[["link", {"rel": "icon", "href": "/favicon.svg"}]])
+    _build(docs, out)
+    html = (out / "installation.html").read_text(encoding="utf-8")
+    default = html.index('href="_pypress/static/favicon.svg"')
+    assert html.index('<link rel="icon" href="favicon.svg">') > default
+
+
+def _robots(out: Path) -> str:
+    return (out / "robots.txt").read_text(encoding="utf-8")
+
+
+def test_writes_robots_txt(docs: Path, out: Path) -> None:
+    _build(docs, out)
+    assert _robots(out) == "User-agent: *\nAllow: /\n"
+
+
+def test_robots_txt_names_the_sitemap(docs: Path, out: Path) -> None:
+    _set_config(docs, sitemap={"hostname": "https://example.com/docs"})
+    _build(docs, out)
+    assert "\nSitemap: https://example.com/docs/sitemap.xml\n" in _robots(out)
+
+
+@pytest.mark.parametrize("folder", [".", "public"])
+def test_own_robots_txt_wins(docs: Path, out: Path, folder: str) -> None:
+    (docs / folder / "robots.txt").write_text("mine", encoding="utf-8")
+    _build(docs, out)
+    assert _robots(out) == "mine"

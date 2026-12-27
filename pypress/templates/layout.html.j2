@@ -115,6 +115,9 @@
   </script>
   <script id="check-mac-os">document.documentElement.classList.toggle("mac", /Mac|iPhone|iPod|iPad/i.test(navigator.platform));</script>
   <link rel="icon" href="{{ static }}/favicon.svg" type="image/svg+xml">
+  {% for tag in head_tags %}
+  {{ tag | safe }}
+  {% endfor %}
   <link rel="preload" href="{{ static }}/vendor/theme/fonts/inter-roman-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ static }}/vendor/theme/theme.css?v={{ asset_version }}">
   <link rel="stylesheet" href="{{ static }}/css/pypress.css?v={{ asset_version }}">

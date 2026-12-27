@@ -47,7 +47,9 @@ def test_home_page_embeds_raw_markdown(client: TestClient) -> None:
 def test_frontmatter_does_not_leak_into_shell(client: TestClient) -> None:
     shell = _shell(client.get("/").text)
     assert "description:" not in shell
-    assert "A tiny site used by the pypress tests" not in shell
+    body = shell.partition("<body")[2]
+    assert body
+    assert "A tiny site used by the pypress tests" not in body
 
 
 def test_page_has_nav_and_sidebar(client: TestClient) -> None:

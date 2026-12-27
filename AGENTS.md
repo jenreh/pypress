@@ -134,6 +134,7 @@ pypress/
 ├── index.py           # pure: build SiteIndex, reuse unchanged cached pages
 ├── nav.py             # pure: lookups, generated site config, search payload
 ├── theme.py           # pure: site config -> view data of one page
+├── seo.py             # pure: head tags, canonical URLs, sitemap.xml
 ├── scanner.py         # I/O: walk docs dir with ignore rules, safe_path(), docs_file()
 ├── index_file.py      # I/O: load/save .pypress/index.json atomically, cached sync()
 ├── config_file.py     # I/O: load the user's pypress.json, convert old format, drop dead links
