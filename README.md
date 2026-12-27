@@ -4,7 +4,7 @@
 
   **Serve a folder of Markdown files as a documentation site. No build step.**
 
-  ![Version](https://img.shields.io/badge/version-1.0.4-blue)
+  ![Version](https://img.shields.io/badge/version-1.1.0-blue)
   [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE.md)
   [![Python](https://img.shields.io/badge/python-3.14%2B-orange)](https://www.python.org)
 
@@ -36,7 +36,7 @@ converted to HTML on disk: the browser renders them with a bundled
   it is missing.
 - Works offline. All scripts, styles and fonts are vendored in the package.
 
-![pypress](docs/pypress.png)
+![pypress](https://github.com/jenreh/pypress/blob/main/docs/pypress.png?raw=true)
 
 ## Install
 
