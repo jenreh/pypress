@@ -36,7 +36,7 @@ converted to HTML on disk: the browser renders them with a bundled
   it is missing.
 - Works offline. All scripts, styles and fonts are vendored in the package.
 
-![pypress](docs/pypress.png)
+![pypress](https://github.com/jenreh/pypress/blob/main/docs/pypress.png?raw=true)
 
 ## Install
 
