@@ -7,6 +7,15 @@ title: Changelog
 
 ## [Unreleased]
 
+### Added
+
+- `sitemap.hostname` in `pypress.json` adds canonical URLs and `og:url` to every
+  page, and `--build` writes `sitemap.xml`.
+- Open Graph and Twitter tags on every page, and a meta description from
+  `description` in `pypress.json` or the frontmatter.
+- `--build` writes a `robots.txt` that names the sitemap.
+- The VitePress `head` key, in `pypress.json` and in the frontmatter.
+
 ## [1.0.4] - 2026-12-23
 
 ### Fixed

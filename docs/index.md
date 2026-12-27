@@ -42,6 +42,8 @@ pypress is a command line tool that serves a folder of Markdown files as a
 documentation site. It is for people who write documentation in Markdown and
 want to read it as a site, locally or as static files.
 
+![Your docs folder goes into pypress, which serves a live preview or builds a static site](./diagrams/overview.svg)
+
 ## Where to look
 
 - [User guide](./user/guide.md): preview, write, customize and publish docs.

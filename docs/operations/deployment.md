@@ -20,6 +20,8 @@ described in [Publish a static site](../user/publish-site.md).
 - the content of `public/` at the top level
 - `_pypress/` with the scripts, styles, fonts and the search index
 - `404.html`
+- `robots.txt`
+- `sitemap.xml`, when [`sitemap.hostname`](./configuration.md#search-engines-and-link-previews) is set
 - `.nojekyll`, so GitHub Pages keeps the `_pypress/` folder
 - `.pypress-build`, which marks the folder as safe to empty on the next build
 

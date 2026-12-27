@@ -16,6 +16,11 @@ pypress is a small set of flat Python modules. Each module has one job. Pure
 modules hold the logic and do no I/O. Modules at the edge read files, serve HTTP
 or watch the disk. See [ADR 0003](./09-decisions/0003-flat-modules.md).
 
+![Four layers: cli, then server and build, then the I/O modules, then the pure logic modules](../diagrams/modules.svg)
+
+Imports point down, or along an arrow inside a layer. The arrows show the main
+paths. The table below lists what each module uses.
+
 ## Key modules
 <!-- section: modules -->
 
@@ -28,14 +33,15 @@ All paths are in `pypress/`.
 | `index.py` | pure | Build the page index; reuse cached entries of unchanged files. | `markdown`, `models` |
 | `nav.py` | pure | Lookups, the generated site config, search payload, export links. | `markdown`, `models` |
 | `theme.py` | pure | Turn the site config into the view data of one page. | none |
+| `seo.py` | pure | Head tags, canonical URLs, `sitemap.xml` and `robots.txt`. | none |
 | `scanner.py` | I/O | Find Markdown and other docs files; guard paths against traversal. | none |
 | `index_file.py` | I/O | Load and save `.pypress/index.json`; `sync()` runs the whole update. | `scanner`, `index`, `markdown`, `models` |
 | `config_file.py` | I/O | Load or create `pypress.json`; convert the old format; remove dead links. | `index_file`, `nav`, `theme`, `scanner`, `models` |
 | `watcher.py` | I/O | Watch the folder and report changed files. | `scanner`, `config_file` |
 | `icons.py` | I/O | Read the vendored Lucide icons and build inline SVG. | none |
-| `render.py` | I/O | Render the layout shell of one page, with served or exported links. | `nav`, `scanner`, `theme`, `icons`, `models` |
+| `render.py` | I/O | Render the layout shell of one page, with served or exported links. | `nav`, `scanner`, `seo`, `theme`, `icons`, `models` |
 | `server.py` | I/O | Starlette app with pages, assets, index JSON and live reload. | `render`, `watcher`, `config_file`, `index_file` and the modules below them |
-| `build.py` | I/O | Write the site as static files (`--build`). | `render`, `config_file`, `nav`, `scanner`, `theme` |
+| `build.py` | I/O | Write the site as static files (`--build`). | `render`, `config_file`, `nav`, `scanner`, `seo`, `theme` |
 | `cli.py` | I/O | Command line entry point and server start. | `server`, `build`, `config_file`, `index_file`, `scanner` |
 
 Dependencies point one way, from the entry point to the pure modules.

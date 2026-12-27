@@ -19,30 +19,45 @@ title: Release process
 Versions have the form `major.minor.patch`, and each release has a Git tag
 `v<version>`.
 
-1. Write the version section in the [changelog](./changelog.md) and commit it.
-   The version bump refuses a working tree with uncommitted changes.
-2. Check the [release checklist](#release-checklist).
-3. Run the release task. The part is `major`, `minor` or `patch`, and `patch` is
-   the default:
+```bash
+task release:suggest
+task release:build
+```
 
-   ```bash
-   task release:build -- patch
-   ```
+`release:suggest` shows the next version and the release notes. Both come from the
+Conventional Commits since the last tag (`git-cliff`, configured in `cliff.toml`):
+a fix raises the patch part, a feature the minor part and a breaking change the
+major part.
 
-   It writes the release notes from the Conventional Commits since the last tag
-   (`git-cliff`, configured in `cliff.toml`) and stops before any change when
-   there are none.
+1. Check the [release checklist](#release-checklist).
+2. Run `task release:build` and confirm the suggested version. To choose the part
+   yourself, run `task release:build -- [major|minor|patch]`. The working tree
+   must be clean.
 
-   It then bumps the version in `pyproject.toml` and the README badge, runs `uv sync`,
+   It bumps the version in `pyproject.toml` and the README badge, runs `uv sync`,
    commits `chore: release v<version>`, pushes and creates a GitHub release with
-   these notes. The release creates the tag.
-4. The published release starts the workflow
-   `05_publish_to_pypi.yml`. It builds the package and publishes it to PyPI with
-   trusted publishing in the `pypi` environment.
-5. Check the workflow run and the new version on PyPI.
+   the notes. The release creates the tag.
+3. The published release starts the workflow `05_publish_to_pypi.yml`. It tests
+   the package, checks that the tag matches the version, builds it and publishes it
+   to PyPI with trusted publishing.
+4. Check the workflow run and the new version on PyPI.
 
-`task release:publish` builds and uploads the package from your computer instead.
-The workflow already publishes every GitHub release.
+Release notes are not written by hand.
+
+Pushing to the default branch needs the bypass of the ruleset described in
+[BRANCHING.md](https://github.com/jenreh/pypress/blob/main/BRANCHING.md).
+
+## Set up PyPI once
+
+GitHub publishes without a password, as a
+[trusted publisher](https://docs.pypi.org/trusted-publishers/). The package
+`pypress-toolkit` needs an entry with these values:
+
+| Field | Value |
+| --- | --- |
+| Owner and repository | `jenreh/pypress` |
+| Workflow | `05_publish_to_pypi.yml` |
+| Environment | `pypi` |
 
 `pypress --version` reads the version of the installed package, so it follows
 `pyproject.toml` after `uv sync`.
@@ -67,8 +82,7 @@ installs, and again in CI for pull requests and pushes to `main`.
 ## Release checklist
 <!-- section: checklist -->
 
-- Changelog section for the version written
-- Version number chosen and set
+- Suggested version and release notes checked (`task release:suggest`)
 - Documentation matches the released changes
 - Tests pass for the release commit (link the CI run)
 - Documentation audit has no open errors

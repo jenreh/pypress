@@ -13,7 +13,7 @@ from typing import Any
 
 import jinja2
 
-from pypress import __version__, nav, scanner, theme
+from pypress import __version__, nav, scanner, seo, theme
 from pypress.icons import lucide_svg
 from pypress.models import Page
 
@@ -137,8 +137,17 @@ def render_page(
         title=title,
         meta=meta or {},
     )
+    head = seo.head_tags(
+        config,
+        meta or {},
+        title=view.html_title,
+        url=None if kind == "not-found" else (page.url if page else "/"),
+        html=links.exported,
+        href=links.href,
+    )
     context: Mapping[str, Any] = {
         "view": view,
+        "head_tags": head,
         "page_path": page.path if page else "",
         "page_dir": page.path.rpartition("/")[0] if page else "",
         "source": embed_source(source),

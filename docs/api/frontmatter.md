@@ -98,6 +98,21 @@ shows `Page title | Site title`.
 A text with `:title` in it is used as the whole tab title, with `:title`
 replaced by the page title.
 
+### description and head
+
+`description` describes the page for search engines and link previews. Without
+it, the `description` of the site is used. `head` adds tags to the `<head>` of
+this page, as [`head`](../operations/configuration.md#head) in `pypress.json`
+does for all pages.
+
+```yaml
+description: How to install pypress.
+head:
+  - - meta
+    - name: keywords
+      content: pypress, markdown, docs
+```
+
 ## Layout
 
 ### layout

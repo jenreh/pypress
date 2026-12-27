@@ -19,7 +19,8 @@ use case [Customize the site](../use-cases/customize-site.md).
 <!-- section: steps -->
 
 1. Start pypress once. If `pypress.json` is missing in your docs folder, pypress
-   creates it with the title, nav bar and sidebar of your folders.
+   creates it with the title, nav bar and sidebar of your folders, and a footer with
+   the title and the copyright year.
 2. Open `pypress.json` in an editor. Change `title`, or add keys such as a logo,
    footer or extra CSS file:
 

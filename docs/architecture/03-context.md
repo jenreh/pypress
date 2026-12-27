@@ -17,16 +17,7 @@ pypress runs on the author's computer or in a CI job. It reads one
 [docs folder](./12-glossary.md#docs-folder) and either serves it over HTTP or
 writes a [static site](./12-glossary.md#static-site).
 
-```mermaid
-flowchart LR
-  Author([Author]) -->|writes| Docs[(Docs folder)]
-  Author -->|runs| PP[pypress]
-  PP -->|reads pages, writes config and index| Docs
-  PP -->|HTTP and live reload| Browser[Browser]
-  PP -->|--build| Site[(Static site)]
-  Reader([Reader]) --> Browser
-  Site --> Host[Web server or disk] --> Browser
-```
+![The author writes the docs folder and runs pypress, which serves it to the browser or builds a static site](../diagrams/context.svg)
 
 pypress itself calls no external service. Pages may link to external images or
 sites, and the browser loads those.

@@ -3,11 +3,12 @@
 import json
 import logging
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
-from pypress import scanner
+from pypress import scanner, seo
 from pypress.index_file import write_atomic
 from pypress.models import SiteIndex
 from pypress.nav import default_config, find_page, redirect_target
@@ -49,6 +50,7 @@ def load(root: Path) -> dict[str, Any]:
         data = migrate_legacy(data)
         _write(path, data)
         log.info("Converted %s to the site config format", path)
+    _check_hostname(path, data)
     return data
 
 
@@ -66,7 +68,7 @@ def load_or_create(root: Path, index: SiteIndex) -> dict[str, Any]:
             _write(path, live)
             log.info("Removed dead links from %s: %s", path, ", ".join(dead))
         return live
-    config = default_config(index)
+    config = default_config(index, year=datetime.now(UTC).year)
     _write(path, config)
     log.info("Created %s", path)
     return config
@@ -118,6 +120,11 @@ def migrate_legacy(data: Mapping[str, Any]) -> dict[str, Any]:
     if settings := {k: v for k, v in theme.items() if k not in _SITE_KEYS}:
         config["themeConfig"] = settings
     return config
+
+
+def _check_hostname(path: Path, config: Mapping[str, Any]) -> None:
+    if "sitemap" in config and seo.site_url(config) is None:
+        log.warning("Ignoring sitemap.hostname in %s: not an http(s) URL", path)
 
 
 def _write(path: Path, config: Mapping[str, Any]) -> None:

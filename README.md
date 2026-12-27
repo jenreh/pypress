@@ -19,10 +19,14 @@ local web server and opens the site in your browser. The `.md` files are never
 converted to HTML on disk: the browser renders them with a bundled
 `markdown-it`.
 
+![Your docs folder goes into pypress, which serves a live preview or builds a static site](https://github.com/jenreh/pypress/blob/main/docs/diagrams/overview.svg?raw=true)
+
 - A clean default theme: nav bar, sidebar, "On this page" outline, previous/next links and footer.
 - Live reload: save a file and the open page updates.
 - Search over titles and headings with <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>.
 - Light and dark mode.
+- Search engines and link previews: canonical URLs, `sitemap.xml`, `robots.txt`, Open Graph
+  tags and your own `head` tags.
 - Markdown extras: frontmatter, `::: tip | info | warning | danger | details`
   containers, GitHub alerts (`> [!NOTE]`), code line numbers and `{1,3-4}` line
   highlights, Mermaid diagrams (```` ```mermaid ````), and the layouts `home`,
@@ -64,6 +68,7 @@ pypress docs
 | `--watch` / `--no-watch` | watch | Live reload on file changes. |
 | `--index-only` | off | Write the page index (and a missing `pypress.json`) and exit. |
 | `--build OUT` | | Write the site as static files to `OUT` and exit. |
+| `--llms-txt` | off | With `--build`, also write `llms.txt` and Markdown copies of the pages. |
 | `--log-level` | `info` | `debug`, `info`, `warning` or `error`. |
 | `--version` | | Print the version. |
 
@@ -84,8 +89,8 @@ opened from disk.
 pypress uses two files in the docs folder:
 
 - `pypress.json` is your site config, shaped like a VitePress config. When it
-  is missing, pypress creates it with the site title and the nav and sidebar
-  built from your folders. After that pypress only removes links to pages
+  is missing, pypress creates it with the site title, the nav and sidebar
+  built from your folders, and a footer. After that pypress only removes links to pages
   that no longer exist:
 
   ```json

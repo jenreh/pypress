@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="434" viewBox="0 0 760 434" role="img">
+<title>What happens when you run pypress docs</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6b675f"/></marker></defs>
+<rect x="0.75" y="0.75" width="758.5" height="432.5" rx="12" fill="#faf9f6" stroke="#c9c4b9" stroke-width="1.5"/>
+<path d="M84.0 62 V418" stroke="#c9c4b9" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>
+<path d="M232.0 62 V418" stroke="#c9c4b9" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>
+<path d="M380.0 62 V418" stroke="#c9c4b9" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>
+<path d="M528.0 62 V418" stroke="#c9c4b9" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>
+<path d="M676.0 62 V418" stroke="#c9c4b9" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>
+<text stroke="#faf9f6" stroke-width="5" paint-order="stroke" x="158.0" y="89" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c1b19" text-anchor="middle" xml:space="preserve">pypress docs</text>
+<path d="M84.0 96 L232.0 96" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<text stroke="#faf9f6" stroke-width="5" paint-order="stroke" x="306.0" y="129" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c1b19" text-anchor="middle" xml:space="preserve">sync(root)</text>
+<path d="M232.0 136 L380.0 136" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<text stroke="#faf9f6" stroke-width="5" paint-order="stroke" x="306.0" y="169" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c1b19" text-anchor="middle" xml:space="preserve">page index</text>
+<path d="M380.0 176 L232.0 176" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<text stroke="#faf9f6" stroke-width="5" paint-order="stroke" x="380.0" y="209" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c1b19" text-anchor="middle" xml:space="preserve">load_or_create(root, index)</text>
+<path d="M232.0 216 L528.0 216" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M232.0 246 L268.0 246 L268.0 264 L232.0 264" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<text stroke="#faf9f6" stroke-width="5" paint-order="stroke" x="276.0" y="259" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c1b19" text-anchor="start" xml:space="preserve">find a free port</text>
+<text stroke="#faf9f6" stroke-width="5" paint-order="stroke" x="454.0" y="297" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c1b19" text-anchor="middle" xml:space="preserve">start uvicorn</text>
+<path d="M232.0 304 L676.0 304" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M676.0 334 L640.0 334 L640.0 352 L676.0 352" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)"/>
+<text stroke="#faf9f6" stroke-width="5" paint-order="stroke" x="632.0" y="347" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c1b19" text-anchor="end" xml:space="preserve">sync, load config, start watcher</text>
+<text stroke="#faf9f6" stroke-width="5" paint-order="stroke" x="380.0" y="385" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#1c1b19" text-anchor="middle" xml:space="preserve">browser opens the home page</text>
+<path d="M676.0 392 L84.0 392" fill="none" stroke="#6b675f" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<rect x="24.0" y="24" width="120" height="38" rx="19" fill="#f2f0eb" stroke="#c9c4b9" stroke-width="1.5"/>
+<text x="84.0" y="48" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#1c1b19" text-anchor="middle" font-weight="600" xml:space="preserve">Author</text>
+<rect x="172.0" y="24" width="120" height="38" rx="8" fill="#e6f0fb" stroke="#004a99" stroke-width="1.5"/>
+<text x="232.0" y="48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#004a99" text-anchor="middle" font-weight="600" xml:space="preserve">cli</text>
+<rect x="320.0" y="24" width="120" height="38" rx="8" fill="#e6f0fb" stroke="#004a99" stroke-width="1.5"/>
+<text x="380.0" y="48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#004a99" text-anchor="middle" font-weight="600" xml:space="preserve">index_file</text>
+<rect x="468.0" y="24" width="120" height="38" rx="8" fill="#e6f0fb" stroke="#004a99" stroke-width="1.5"/>
+<text x="528.0" y="48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#004a99" text-anchor="middle" font-weight="600" xml:space="preserve">config_file</text>
+<rect x="616.0" y="24" width="120" height="38" rx="8" fill="#e6f0fb" stroke="#004a99" stroke-width="1.5"/>
+<text x="676.0" y="48" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#004a99" text-anchor="middle" font-weight="600" xml:space="preserve">server</text>
+</svg>

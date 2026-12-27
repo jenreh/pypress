@@ -20,12 +20,17 @@ your docs folder:
 | `.pypress/index.json` | pypress | Page index: titles, order and headings of all pages. |
 
 When a docs folder has no `pypress.json`, pypress creates one at start. It
-holds the site title and the nav bar and sidebar built from your folders. After
+holds the site title, the nav bar and sidebar built from your folders, and a
+footer. After
 that the file is yours: edit it by hand. pypress changes it only to remove
 [links to missing pages](#links-to-missing-pages).
 
 pypress writes `.pypress/index.json` on every scan. It is a cache, so add
 `.pypress/` to your `.gitignore`.
+
+The two files come together like this each time pypress builds a page:
+
+![Markdown files fill the page index, the index gives a generated config, pypress.json overrides it, and the result is the view of one page](../diagrams/config-and-index.svg)
 
 ## The site config
 
@@ -68,6 +73,9 @@ top. The look of the theme goes into `themeConfig`:
 | `titleTemplate` | Browser tab title. `:title` is replaced by the page title. |
 | `appearance` | `true` (default), `false` (light only), `"dark"`, `"force-dark"` or `"force-auto"`. |
 | `markdown` | `lineNumbers` (default `true`) and `tableWrapper` (`{"before": …, "after": …}` HTML around tables). |
+| `description` | Description of the site for search engines and link previews. A page can set its own. |
+| `sitemap` | `{"hostname": "https://example.com/docs/"}`, the public URL of the site. See [Search engines and link previews](#search-engines-and-link-previews). |
+| `head` | Extra tags for the `<head>` of every page. See [head](#head). |
 | `styles` | CSS files, relative to the docs folder, loaded after the default theme. |
 | `base` | Path the static site lives below, such as `"/my-repo/"`. Only `404.html` of [`--build`](./deployment.md#paths-and-the-404-page) uses it; all other links are relative. Default `"/"`. |
 
@@ -80,12 +88,56 @@ top. The look of the theme goes into `themeConfig`:
 | `nav` | Links in the nav bar. `items` makes a dropdown. See [Navigation](#navigation). |
 | `sidebar` | Sidebar links. A list, or an object keyed by path prefix. See [Navigation](#navigation). |
 | `socialLinks` | Icons on the right of the nav bar. `icon` is a name such as `github`, `discord`, `x` or `{"svg": "…"}`. |
-| `footer` | `message` and `copyright` lines at the bottom. HTML is allowed. |
+| `footer` | `message` and `copyright` lines at the bottom of pages without a sidebar, such as the home page. HTML is allowed. A new `pypress.json` has the site title and the year. |
 | `outline` | Heading levels in "On this page": `2`, `[2, 3]`, `"deep"` or `{"level": …, "label": …}`. |
 | `docFooter` | Labels of the previous and next links: `{"prev": "Back", "next": "Next"}`. `false` hides one. |
 
 Labels of the theme can be changed with `sidebarMenuLabel`, `returnToTopLabel`,
 `darkModeSwitchLabel` and `skipToContentLabel`.
+
+## Search engines and link previews
+
+Every page has the Open Graph and Twitter tags for its title, and for its
+description when there is one. The description is the frontmatter `description`
+of the page, else the `description` of the site.
+
+Set the public URL of your site to add the parts that need full addresses:
+
+```json
+{
+  "description": "What the project does, in one sentence.",
+  "sitemap": {"hostname": "https://example.com/docs/"},
+  "head": [
+    ["meta", {"property": "og:image", "content": "/social-card.png"}]
+  ]
+}
+```
+
+- Each page gets a canonical URL (`<link rel="canonical">`) and `og:url`.
+- [`--build`](../api/cli.md#options) also writes `sitemap.xml`. A `sitemap.xml`
+  in your docs folder or in `public/` replaces it.
+
+`--build` always writes a `robots.txt` that allows all crawlers, and names the
+sitemap when `hostname` is set. Your own `robots.txt` in the docs folder or in
+`public/` replaces it. Crawlers only read `robots.txt` at the root of a host, so
+it has no effect for a site below a path.
+
+Include the path in `hostname` when the site lives below one. All canonical URLs
+start with it, whatever `base` says. So several published versions of the docs
+can point to one of them.
+
+### head
+
+`head` has the VitePress shape: a list of `[tag, attributes]` or
+`[tag, attributes, content]`. The tags are `meta`, `link`, `script`, `style` and
+`noscript`. A page can add its own in the
+[frontmatter](../api/frontmatter.md#description-and-head).
+
+- A `meta` tag with the `name` or `property` of a generated tag replaces it, as
+  does a `canonical` link. The page wins over the site.
+- `href` and `src` that start with `/` work like other links to your files.
+- `og:image` and `twitter:image` that start with `/` are completed with
+  `hostname`. With an `og:image`, link previews use the large card.
 
 ## Navigation
 

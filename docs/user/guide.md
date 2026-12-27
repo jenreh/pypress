@@ -17,6 +17,8 @@ You read a folder of Markdown files as a documentation site on your computer,
 and the open page updates when you save a file. This is the use case
 [Preview docs](../use-cases/preview-docs.md).
 
+![Your docs folder goes into pypress, which serves a live preview or builds a static site](../diagrams/overview.svg)
+
 ## Steps
 <!-- section: steps -->
 

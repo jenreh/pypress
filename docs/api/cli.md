@@ -25,11 +25,13 @@ defaults to the current folder. Which files count is described in
 | `--watch` / `--no-watch` | watch | Reload open pages when files change. |
 | `--index-only` | off | Write the page index, and a missing `pypress.json`, then exit without serving. |
 | `--build OUT` | | Write the site as static files to the folder `OUT` and exit. See [Publish a static site](../user/publish-site.md). |
+| `--llms-txt` | off | With `--build`, also write [`llms.txt`](../user/publish-site.md#llmstxt) and a Markdown copy of every page. |
 | `--log-level` | `info` | One of `debug`, `info`, `warning`, `error`. `debug` also logs requests. |
 | `--version` | | Print the version and exit. |
 | `--help` | | Print the help and exit. |
 
-`--index-only` and `--build` cannot be used together.
+`--index-only` and `--build` cannot be used together. `--llms-txt` needs
+`--build`.
 
 `--version` reports the version of the installed package.
 
