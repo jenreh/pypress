@@ -58,6 +58,12 @@
   --vp-c-text-3: #6b675f;
 }
 
+/* The rule below the site title spans the whole sidebar column. */
+.VPNavBar.has-sidebar .divider[data-v-vp-nav-bar]::before {
+  inset-inline-start: 0;
+  width: var(--vp-nav-col-offset);
+}
+
 /* Parts the client shows and hides with the hidden attribute. */
 [data-pp-extra][hidden],
 [data-pp-extra-unit][hidden],
